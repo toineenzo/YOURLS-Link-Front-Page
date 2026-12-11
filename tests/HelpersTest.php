@@ -169,4 +169,37 @@ class HelpersTest extends PHPUnit\Framework\TestCase
         $this->assertSame('foobar',      lfp_sanitize_id('foo bar!@#'));
         $this->assertSame('',            lfp_sanitize_id('!!!'));
     }
+
+    public function test_move_upload_urls_copies_files_out_of_plugin_folders(): void
+    {
+        $old = YOURLS_USERDIR . '/plugins/lfp-old-copy/uploads';
+        @mkdir($old . '/fonts', 0777, true);
+        file_put_contents($old . '/photo.png', 'png');
+        file_put_contents($old . '/fonts/f.woff2', 'font');
+        $base = rtrim(YOURLS_SITE, '/') . '/user/plugins/lfp-old-copy/uploads/';
+        $other = 'https://elsewhere.example/user/plugins/lfp-old-copy/uploads/photo.png';
+
+        $moved = lfp_move_upload_urls([
+            'photo' => $base . 'photo.png',
+            'css'   => 'src:url("' . $base . 'fonts/f.woff2")',
+            'gone'  => $base . 'missing.png',
+            'other' => $other,
+            'up'    => rtrim(YOURLS_SITE, '/') . '/user/plugins/../uploads/photo.png',
+            'n'     => 3,
+        ]);
+
+        $this->assertSame(lfp_uploads_url() . 'photo.png', $moved['photo']);
+        $this->assertSame('src:url("' . lfp_uploads_url() . 'fonts/f.woff2")', $moved['css']);
+        $this->assertFileExists(lfp_uploads_dir() . '/photo.png');
+        $this->assertFileExists(lfp_uploads_dir() . '/fonts/f.woff2');
+        $this->assertSame($base . 'missing.png', $moved['gone']);
+        $this->assertSame($other, $moved['other']);
+        $this->assertStringContainsString('/plugins/../uploads/', $moved['up']);
+        $this->assertSame(3, $moved['n']);
+        $this->assertStringContainsString('/user/lfp-uploads/', lfp_uploads_url());
+
+        foreach ([$old . '/fonts/f.woff2', $old . '/photo.png', lfp_uploads_dir() . '/fonts/f.woff2', lfp_uploads_dir() . '/photo.png'] as $f) {
+            @unlink($f);
+        }
+    }
 }

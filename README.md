@@ -100,7 +100,8 @@ git clone https://github.com/toineenzo/YOURLS-Link-Front-Page.git Link-Front-Pag
 
 ### Upgrading
 
-- **Keep the `uploads/` folder.** Images and fonts you upload are stored in `Link-Front-Page/uploads/`. When you replace the plugin folder, copy `uploads/` over from the old folder first, or your photos and icons break.
+- **Uploads live outside the plugin.** Images and fonts you upload are stored in `user/lfp-uploads/`, so replacing the plugin folder (by hand or with a plugin manager) keeps them. If the web server can't write to `user/`, the plugin falls back to its own `uploads/` folder.
+- **From 3.0.0 or older:** those versions kept uploads inside the plugin folder. 3.0.1 copies them to `user/lfp-uploads/` and updates the links on the first page view. For this one update, copy the new files over the old ones instead of deleting the plugin folder first (a plugin manager deletes it), or keep a copy of the old `uploads/` folder until the page has been opened once.
 - **From 2.x:** your settings move to the main page automatically. The old options stay in the database, so downgrading still works.
 
 ---

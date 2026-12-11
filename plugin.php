@@ -3,7 +3,7 @@
 Plugin Name: Link Front Page
 Plugin URI: https://github.com/toineenzo/YOURLS-Link-Front-Page
 Description: Turn your YOURLS homepage into a Linktree-style link page, and add extra link pages on their own path. Group links, lay them out in columns, reorder by drag and drop, and style every page from the admin.
-Version: 3.0.0
+Version: 3.0.1
 Author: Toine Rademacher (toineenzo)
 Author URI: https://toine.click
 */
@@ -14,7 +14,7 @@ if (!defined('YOURLS_ABSPATH')) {
     die();
 }
 
-const LFP_VERSION         = '3.0.0';
+const LFP_VERSION         = '3.0.1';
 const LFP_DIR             = __DIR__;
 const LFP_MAIN_PAGE       = 'main';
 const LFP_OPT_GLOBAL      = 'lfp_global';
@@ -40,6 +40,9 @@ require_once LFP_DIR . '/includes/sanitize.php';
 require_once LFP_DIR . '/includes/render.php';
 require_once LFP_DIR . '/includes/routing.php';
 require_once LFP_DIR . '/includes/admin.php';
+
+// Before routing, so the first page view after an update already uses the moved uploads.
+yourls_add_action('plugins_loaded', 'lfp_maybe_move_uploads', 5);
 
 // Public routing (see includes/routing.php for why there are three hooks).
 yourls_add_action('plugins_loaded',    'lfp_handle_routing');

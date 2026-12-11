@@ -258,19 +258,105 @@ function lfp_sanitize_image_grid(array $items): array
  * Uploads
  * ------------------------------------------------------------------------ */
 
-function lfp_uploads_dir(): string
+/**
+ * [dir, url] of the upload folder: user/lfp-uploads/, outside the plugin, so
+ * replacing the plugin folder (manually or with a plugin manager) keeps the
+ * uploads. Falls back to the plugin's own uploads/ when user/ is not writable.
+ */
+function lfp_uploads_location(): array
 {
-    $dir = LFP_DIR . '/uploads';
+    static $location = null;
+    if ($location !== null) {
+        return $location;
+    }
+    $dir = YOURLS_USERDIR . '/lfp-uploads';
     if (!is_dir($dir)) {
         @mkdir($dir, 0755, true);
-        @file_put_contents($dir . '/index.html', '');
     }
-    return $dir;
+    $location = is_dir($dir) && is_writable($dir)
+        ? [$dir, YOURLS_USERURL . '/lfp-uploads/']
+        : [LFP_DIR . '/uploads', lfp_plugin_url('uploads/')];
+    if (!is_dir($location[0])) {
+        @mkdir($location[0], 0755, true);
+    }
+    if (!is_file($location[0] . '/index.html')) {
+        @file_put_contents($location[0] . '/index.html', '');
+    }
+    return $location;
+}
+
+function lfp_uploads_dir(): string
+{
+    return lfp_uploads_location()[0];
 }
 
 function lfp_uploads_url(): string
 {
-    return lfp_plugin_url('uploads/');
+    return lfp_uploads_location()[1];
+}
+
+/**
+ * One-time move (3.0.1) of uploads that still live inside a plugin folder,
+ * this one or an older copy under another folder name, to the upload folder,
+ * and rewrite the stored URLs. Runs before routing on every request until it
+ * has had a writable folder to move to.
+ */
+function lfp_maybe_move_uploads(): void
+{
+    if (yourls_get_option('lfp_uploads_moved') || lfp_uploads_dir() === LFP_DIR . '/uploads') {
+        return;
+    }
+    $names = [LFP_OPT_GLOBAL];
+    foreach (lfp_get_pages() as $page) {
+        $names[] = LFP_OPT_PAGE_PREFIX . $page['id'];
+    }
+    foreach ($names as $name) {
+        $value = yourls_get_option($name, null);
+        if ($value === null) {
+            continue;
+        }
+        $moved = lfp_move_upload_urls($value);
+        if ($moved !== $value) {
+            yourls_update_option($name, $moved);
+        }
+    }
+    yourls_update_option('lfp_uploads_moved', 1);
+}
+
+/**
+ * Copy every file referenced as <site>/user/plugins/<folder>/uploads/<file>
+ * to the upload folder and point the URL there. Walks arrays; a file that is
+ * missing or can't be copied keeps its old URL.
+ */
+function lfp_move_upload_urls(mixed $value): mixed
+{
+    if (is_array($value)) {
+        foreach ($value as $key => $item) {
+            $value[$key] = lfp_move_upload_urls($item);
+        }
+        return $value;
+    }
+    if (!is_string($value) || !str_contains($value, '/uploads/')) {
+        return $value;
+    }
+    // Scheme-agnostic: the URLs may have been saved before a switch to https.
+    $plugins = preg_replace('#^https?:#', '', rtrim(YOURLS_SITE, '/')) . '/user/plugins/';
+    $pattern = '#https?:' . preg_quote($plugins, '#') . '([A-Za-z0-9._-]+)/uploads/((?:fonts/)?[A-Za-z0-9][A-Za-z0-9._-]*)#';
+    return preg_replace_callback($pattern, static function (array $m): string {
+        [, $folder, $file] = $m;
+        $src = YOURLS_USERDIR . '/plugins/' . $folder . '/uploads/' . $file;
+        if ($folder === '.' || $folder === '..' || !is_file($src)) {
+            return $m[0];
+        }
+        $dest = lfp_uploads_dir() . '/' . $file;
+        if (!is_file($dest)) {
+            @mkdir(dirname($dest), 0755, true);
+            if (!@copy($src, $dest)) {
+                return $m[0];
+            }
+        }
+        return lfp_uploads_url() . $file;
+    }, $value);
 }
 
 function lfp_image_extensions(): array
