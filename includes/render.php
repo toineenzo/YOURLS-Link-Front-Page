@@ -382,8 +382,11 @@ function lfp_page_head_styles(array $a): string
         '--lfp-photo-radius'    => $round(!empty($a['about_photo_round'])),
         '--lfp-photo-fit'       => !empty($a['about_photo_round']) ? 'cover' : 'contain',
         '--lfp-logo'            => $a['logo_size'],
-        '--lfp-logo-radius'     => $round(!empty($a['logo_round'])),
+        // Not round: the logo keeps its own shape (size = width), no corners or shadow.
+        '--lfp-logo-radius'     => !empty($a['logo_round']) ? '999px' : '0',
         '--lfp-logo-fit'        => !empty($a['logo_round']) ? 'cover' : 'contain',
+        '--lfp-logo-height'     => !empty($a['logo_round']) ? $a['logo_size'] : 'auto',
+        '--lfp-logo-shadow'     => !empty($a['logo_round']) ? '0 10px 30px rgba(0, 0, 0, 0.22)' : 'none',
         '--lfp-font'            => $font_stack,
         '--lfp-heading-font'    => $heading_stack, // '' = not output, CSS falls back to --lfp-font
         '--lfp-title-size'      => $a['title_size'],

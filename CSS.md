@@ -97,7 +97,7 @@ Each group carries its own settings as inline variables: `--lfp-cols-m`, `--lfp-
 | `--lfp-card-gap`, `--lfp-card-py`, `--lfp-card-px` | Space between cards, padding inside a card |
 | `--lfp-list-cols-m`, `--lfp-list-cols-t`, `--lfp-list-cols-d` | Page columns (groups side by side) on mobile / tablet / desktop |
 | `--lfp-icon` | Link image size |
-| `--lfp-logo`, `--lfp-logo-radius`, `--lfp-logo-fit` | Site logo |
+| `--lfp-logo`, `--lfp-logo-radius`, `--lfp-logo-fit`, `--lfp-logo-height`, `--lfp-logo-shadow` | Site logo (a logo that isn't round keeps its own shape: `--lfp-logo` is its width, height `auto`, no shadow) |
 | `--lfp-photo`, `--lfp-photo-radius`, `--lfp-photo-fit` | About photo |
 | `--lfp-font` | Body font family |
 | `--lfp-heading-font` | Title font family (page, group and link titles, About headings); defaults to `--lfp-font` |

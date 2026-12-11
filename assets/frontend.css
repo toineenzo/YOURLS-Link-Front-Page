@@ -131,10 +131,11 @@ body.has-lfp-bg::after {
 
 .lfp-logo {
     width: var(--lfp-logo);
-    height: var(--lfp-logo);
+    max-width: 100%;
+    height: var(--lfp-logo-height, var(--lfp-logo));
     border-radius: var(--lfp-logo-radius);
     object-fit: var(--lfp-logo-fit, cover);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    box-shadow: var(--lfp-logo-shadow, 0 10px 30px rgba(0, 0, 0, 0.22));
 }
 
 .lfp-title {

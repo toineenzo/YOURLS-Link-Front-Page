@@ -132,6 +132,19 @@ class HelpersTest extends PHPUnit\Framework\TestCase
         $this->assertSame([], lfp_parse_google_fonts('<html>error</html>'));
     }
 
+    public function test_logo_keeps_its_shape_when_not_round(): void
+    {
+        $a = ['logo_size' => '500px', 'logo_round' => false] + lfp_default_appearance();
+        $css = lfp_page_head_styles($a);
+        $this->assertStringContainsString('--lfp-logo:500px', str_replace(' ', '', $css));
+        $this->assertStringContainsString('--lfp-logo-height:auto', str_replace(' ', '', $css));
+        $this->assertStringContainsString('--lfp-logo-shadow:none', str_replace(' ', '', $css));
+
+        $css = str_replace(' ', '', lfp_page_head_styles(['logo_round' => true] + lfp_default_appearance()));
+        $this->assertStringContainsString('--lfp-logo-height:96px', $css);
+        $this->assertStringContainsString('--lfp-logo-radius:999px', $css);
+    }
+
     public function test_background_filter_is_none_when_neutral(): void
     {
         $neutral = ['background_blur' => '0px', 'background_brightness' => 100, 'background_saturation' => 100];

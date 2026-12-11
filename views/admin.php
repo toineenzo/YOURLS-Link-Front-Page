@@ -453,7 +453,7 @@ $tabs = [
                     <span>Round About photo</span>
                 </label>
             </div>
-            <p class="lfp-help">Any CSS length works: <code>px</code>, <code>rem</code>, <code>%</code>, <code>vw</code>, <code>clamp()</code>, <code>calc()</code>… A bare number becomes <code>px</code>.</p>
+            <p class="lfp-help">Any CSS length works: <code>px</code>, <code>rem</code>, <code>%</code>, <code>vw</code>, <code>clamp()</code>, <code>calc()</code>… A bare number becomes <code>px</code>. With <em>Round logo</em> off, the logo keeps its own shape: the Logo size is its width, without shadow or rounded corners.</p>
         </fieldset>
 
         <fieldset class="lfp-card">
