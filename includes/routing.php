@@ -182,6 +182,8 @@ function lfp_render_frontend(array $page): void
         header('X-LFP-Rendered: ' . ($page['path'] === '' ? '1' : $page['path']));
         if ($data['general']['password_hash'] !== '') {
             lfp_send_private_headers();
+        } elseif (!empty($data['general']['noindex'])) {
+            header('X-Robots-Tag: noindex');
         }
     }
     require LFP_DIR . '/views/frontend.php';

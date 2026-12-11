@@ -132,6 +132,9 @@ $tiles_overflow = count($tiles) > $tiles_visible;
     <link rel="canonical" href="<?php echo yourls_esc_url($page_url); ?>">
     <?php if ($meta_desc !== ''): ?>
     <meta name="description" content="<?php echo yourls_esc_attr($meta_desc); ?>">
+<?php if (!empty($general['noindex'])): ?>
+    <meta name="robots" content="noindex">
+<?php endif; ?>
     <meta property="og:description" content="<?php echo yourls_esc_attr($meta_desc); ?>">
     <?php endif; ?>
     <meta property="og:title" content="<?php echo yourls_esc_attr($meta_title); ?>">

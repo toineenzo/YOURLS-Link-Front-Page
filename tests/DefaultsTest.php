@@ -31,7 +31,7 @@ class DefaultsTest extends PHPUnit\Framework\TestCase
         // If any of these disappear, frontend.php and views/admin.php break.
         $required = [
             'site_title', 'site_description', 'site_logo',
-            'site_favicon', 'open_in_new_tab', 'tab_title', 'meta_title', 'meta_description', 'password_hash',
+            'site_favicon', 'open_in_new_tab', 'tab_title', 'meta_title', 'meta_description', 'noindex', 'password_hash',
             'show_login_link', 'show_powered_by', 'powered_by_text',
             'powered_by_url', 'footer_custom_html',
             'about_enabled', 'about_image', 'about_text',

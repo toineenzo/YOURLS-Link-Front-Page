@@ -57,6 +57,7 @@ function lfp_default_general(): array
         'tab_title'         => '',
         'meta_title'        => '',
         'meta_description'  => '',
+        'noindex'           => false, // true = ask search engines not to index this page
         'password_hash'     => '', // password_hash() of the page password; '' = public
 
         'show_login_link'    => true,

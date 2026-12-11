@@ -127,6 +127,7 @@ function lfp_save_settings(array $page): never
         'tab_title'          => lfp_post_str('tab_title'),
         'meta_title'         => lfp_post_str('meta_title'),
         'meta_description'   => lfp_post_str('meta_description'),
+        'noindex'            => isset($_POST['noindex']),
         'password_hash'      => lfp_password_from_post((string) $existing['general']['password_hash']),
         'show_login_link'    => isset($_POST['show_login_link']),
         'show_powered_by'    => isset($_POST['show_powered_by']),
@@ -281,7 +282,7 @@ function lfp_reset_settings(array $page): never
             break;
         case 'profile':
             // The browser tab / search settings live on the Page tab and survive a profile reset.
-            $keep = ['site_favicon', 'open_in_new_tab', 'tab_title', 'meta_title', 'meta_description', 'password_hash'];
+            $keep = ['site_favicon', 'open_in_new_tab', 'tab_title', 'meta_title', 'meta_description', 'noindex', 'password_hash'];
             $data['general'] = array_intersect_key($data['general'], array_flip($keep)) + $defaults['general'];
             break;
         case 'design':

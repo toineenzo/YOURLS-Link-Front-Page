@@ -619,6 +619,11 @@ $tabs = [
                 <textarea id="lfp-meta-description" name="meta_description" rows="2" maxlength="300" placeholder="Same as the tagline"><?php echo $html($general['meta_description']); ?></textarea>
                 <p class="lfp-help">The text below the title in Google and in link previews. Aim for about 150 characters. Empty = the tagline from the Profile tab.</p>
             </div>
+            <label class="lfp-switch">
+                <input type="checkbox" name="noindex" value="1"<?php echo $on($general['noindex']); ?>>
+                <span>Hide this page from search engines</span>
+            </label>
+            <p class="lfp-help">Asks Google and other search engines not to list this page. Visitors with the link can still open it, and link previews keep working.</p>
         </fieldset>
 
         <?php if (!$is_main): ?>

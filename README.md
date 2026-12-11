@@ -26,7 +26,7 @@
 - **About me and contact cards.** Profile photo, bio, 37 social icons, and personal or business contact details with a one-click vCard download.
 - **Design panel.** Colours, background image with blur, spacing, a font for titles and one for body text (system stack, the full Google Fonts catalogue or your own upload), plus Custom CSS.
 - **Markdown and HTML** in every multi-line text box.
-- **Search engines and sharing.** Per-page browser tab title, tab icon, meta title and description.
+- **Search engines and sharing.** Per-page browser tab title, tab icon, meta title and description, or hide a page from search engines.
 - **Friendlier 404.** Send unknown shortlinks to your page, to another URL, or show a styled error page.
 - **Quick add.** A **+** button on every row of the YOURLS link table adds that shortlink to your page.
 
@@ -62,7 +62,7 @@ Need more than the panel offers? Custom CSS is there, and [CSS.md](CSS.md) lists
 
 ### Page
 
-Per page: its path, the browser tab title and icon, the title and description shown in Google and link previews, an optional password, and whether links open in a new tab.
+Per page: its path, the browser tab title and icon, the title and description shown in Google and link previews, an optional password, whether search engines may list it, and whether links open in a new tab.
 
 <p align="center">
   <img src="docs/screenshots/admin-page.png" alt="The Page tab with the browser tab, password and search engine settings" width="720">

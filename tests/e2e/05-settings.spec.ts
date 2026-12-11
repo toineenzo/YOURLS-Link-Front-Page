@@ -61,14 +61,26 @@ test.describe('Profile, design and layout settings', () => {
     await expect(page).toHaveTitle('Tab ' + siteTitle);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Meta ' + siteTitle);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Meta description for search.');
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+
+    // Hide from search engines: robots meta + header.
+    await page.goto(ADMIN_PATH + '&tab=page');
+    await page.locator('input[name="noindex"]').check();
+    await save();
+    const hidden = await page.goto('/');
+    expect(hidden!.headers()['x-robots-tag']).toBe('noindex');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 
     // Empty fields fall back to the profile title and tagline.
     await page.goto(ADMIN_PATH + '&tab=page');
     await page.locator('#lfp-tab-title').fill('');
     await page.locator('#lfp-meta-title').fill('');
     await page.locator('#lfp-meta-description').fill('');
+    await page.locator('input[name="noindex"]').uncheck();
     await save();
-    await page.goto('/');
+    const shown = await page.goto('/');
+    expect(shown!.headers()['x-robots-tag']).toBeUndefined();
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page).toHaveTitle(siteTitle);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', siteTitle);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', siteDescription);
