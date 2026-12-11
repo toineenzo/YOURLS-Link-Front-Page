@@ -1,1342 +1,1312 @@
 /* =============================================================
-   Link Front Page — admin stylesheet
-   Refactored for v2: design tokens, consistent control sizing,
-   shared dialog/card patterns, robust against Sleeky-backend's
-   global `input` / `select` / `nav` overrides.
+   Link Front Page — admin stylesheet (v3)
+
+   Three themes from one set of tokens:
+   - stock YOURLS (default): Verdana, #2a85b3 blue, pale-blue surfaces
+   - Sleeky light  (html.lfp-sleeky)
+   - Sleeky dark   (html.lfp-sleeky.lfp-theme-dark)
+
+   Sleeky styles bare input/button/textarea with !important. Controls
+   here read their colors from component variables and apply them in a
+   single !important rule each, so variants only swap variables.
    ============================================================= */
 
-/* ---------- 1. Design tokens (scoped) ---------- */
+#lfp-admin {
+    --a-fg: #595441;
+    --a-muted: #827c66;
+    --a-surface: #ffffff;
+    --a-sunken: #f2f9fe;
+    --a-input: #ffffff;
+    --a-border: #c7e7ff;
+    --a-border-strong: #88c0eb;
+    --a-accent: #2a85b3;
+    --a-accent-hover: #1f6a90;
+    --a-accent-soft: #e3f3ff;
+    --a-on-accent: #ffffff;
+    --a-danger: #b3261e;
+    --a-danger-soft: #fdecea;
+    --a-success: #2e7d32;
+    --a-success-soft: #e8f5e9;
+    --a-warn: #8a5a00;
+    --a-warn-soft: #fff4dc;
+    --a-radius: 3px;
+    --a-radius-lg: 5px;
+    --a-ctrl-h: 32px;
+    --a-shadow: 0 10px 30px rgba(20, 40, 60, 0.18);
+    --a-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-/*
- * Light is the default — matches vanilla YOURLS' admin chrome (white
- * page, dark text). The dark token block kicks in only when admin.js
- * spots Sleeky-backend's dark theme meta tag and adds `.lfp-theme-dark`
- * to the <html> element. Without that, even dark-mode browser users
- * keep the light surface so it doesn't clash with YOURLS' own colors.
- */
-#lfp-form,
-#lfp-picker,
-#lfp-imgrid-dialog,
-#lfp-confirm {
-    --lfp-bg:       #ffffff;
-    --lfp-card:     #ffffff;
-    --lfp-elev:     #f9fafb;
-    --lfp-fg:       #111827;
-    --lfp-muted:    #6b7280;
-    --lfp-border:   #e5e7eb;
-    --lfp-hover:    #f3f4f6;
-    --lfp-accent:   #2563eb;
-    --lfp-accent-2: #1d4ed8;
-    --lfp-danger:   #dc2626;
-    --lfp-warn:     #f59e0b;
-
-    --lfp-ctrl-h:    38px;
-    --lfp-ctrl-r:    6px;
-    --lfp-ctrl-px:   12px;
-    --lfp-card-r:    10px;
-    --lfp-card-pad:  18px;
-    --lfp-section:   18px;
-
-    --lfp-shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-    --lfp-shadow-md: 0 8px 24px rgba(0,0,0,0.10);
+    color: var(--a-fg);
+    font-size: 13px;
+    line-height: 1.5;
+    max-width: 1100px;
+    margin: 0 auto;
 }
 
-.lfp-theme-dark #lfp-form,
-.lfp-theme-dark #lfp-picker,
-.lfp-theme-dark #lfp-imgrid-dialog,
-.lfp-theme-dark #lfp-confirm {
-    --lfp-bg:       #1f2937;
-    --lfp-card:     #111827;
-    --lfp-elev:     #2d3748;
-    --lfp-fg:       #f3f4f6;
-    --lfp-muted:    #9ca3af;
-    --lfp-border:   #374151;
-    --lfp-hover:    #2d3748;
-    --lfp-accent:   #3b82f6;
-    --lfp-danger:   #ef4444;
-    --lfp-shadow-sm: 0 1px 2px rgba(0,0,0,0.18);
-    --lfp-shadow-md: 0 8px 24px rgba(0,0,0,0.32);
+html.lfp-sleeky #lfp-admin {
+    --a-fg: #313131;
+    --a-muted: #767676;
+    --a-surface: #ffffff;
+    --a-sunken: #f7f7f7;
+    --a-input: #ffffff;
+    --a-border: #e8e8e8;
+    --a-border-strong: #d4d4d4;
+    --a-accent: #007bff;
+    --a-accent-hover: #0056b3;
+    --a-accent-soft: #e8f2ff;
+    --a-radius: 3px;
+    --a-radius-lg: 4px;
+    --a-ctrl-h: 36px;
+    --a-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    font-size: 14px;
 }
 
-/* Backwards-compatible aliases for legacy class hooks. */
-#lfp-form {
-    --lfp-a-bg:     var(--lfp-bg);
-    --lfp-a-fg:     var(--lfp-fg);
-    --lfp-a-muted:  var(--lfp-muted);
-    --lfp-a-border: var(--lfp-border);
-    --lfp-a-hover:  var(--lfp-hover);
-    --lfp-a-accent: var(--lfp-accent);
-    --lfp-a-danger: var(--lfp-danger);
-    --lfp-a-radius: var(--lfp-card-r);
+html.lfp-sleeky.lfp-theme-dark #lfp-admin {
+    --a-fg: #dcdcdc;
+    --a-muted: #9d9d9d;
+    --a-surface: #232323;
+    --a-sunken: #1d1d1d;
+    --a-input: #313131;
+    --a-border: #3a3a3a;
+    --a-border-strong: #4d4d4d;
+    --a-accent: #3d95ff;
+    --a-accent-hover: #6aaeff;
+    --a-accent-soft: #1c2a3b;
+    --a-on-accent: #0d0d0d;
+    --a-danger: #ff7a6e;
+    --a-danger-soft: #3a1f1c;
+    --a-success: #7fcf86;
+    --a-success-soft: #1d2f1f;
+    --a-warn: #f0c060;
+    --a-warn-soft: #332a17;
+    --a-radius: 0;
+    --a-radius-lg: 0;
+    --a-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
-/* ---------- 2. Page chrome ---------- */
+/* ---------------------------------------------------------- Base resets */
 
-#lfp-form {
-    margin-top: 16px;
-    color: var(--lfp-fg);
-    font-size: 0.95rem;
-}
-
-#lfp-form,
-#lfp-form * {
+#lfp-admin *,
+#lfp-admin *::before,
+#lfp-admin *::after {
     box-sizing: border-box;
 }
 
-/* Defensive resets — Sleeky-backend styles bare nav/header/footer. */
-#lfp-form > header,
-#lfp-form > footer,
-#lfp-form main,
-#lfp-form aside,
-#lfp-form nav,
-#lfp-form .lfp-tabs {
-    position: static;
-    background: transparent;
-    width: auto;
-    height: auto;
-    top: auto; left: auto; right: auto; bottom: auto;
-    z-index: auto;
-    float: none;
-}
-
-#lfp-form .lfp-pane {
-    position: static;
-    width: auto;
-    float: none;
-}
-
-/* Force [hidden] over our own flex/inline-flex defaults. */
-.lfp-imgrid-form [hidden],
-#lfp-form [hidden] {
+#lfp-admin [hidden] {
     display: none !important;
 }
 
-.lfp-pagehead {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-}
-
-.lfp-pagehead h2 {
-    margin: 0 0 6px;
-    font-size: 1.4rem;
-    line-height: 1.2;
-}
-
-.lfp-pagehead p {
+#lfp-admin h2,
+#lfp-admin h3,
+#lfp-admin h4,
+#lfp-admin p {
+    color: inherit;
+    font-weight: inherit;
     margin: 0;
-    max-width: 70ch;
-    color: var(--lfp-muted);
 }
 
-.lfp-notice {
-    margin: 12px 0;
-    padding: 10px 14px;
-    background: color-mix(in srgb, var(--lfp-accent) 12%, transparent);
-    border-left: 3px solid var(--lfp-accent);
-    border-radius: 4px;
-    color: var(--lfp-fg);
+#lfp-admin ul,
+#lfp-admin li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: inherit;
 }
 
-/* ---------- 3. Tabs ---------- */
-
-.lfp-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    border-bottom: 1px solid var(--lfp-border);
-    margin: 0 0 18px;
-}
-
-.lfp-tab {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    padding: 10px 14px;
-    margin-bottom: -1px;
-    cursor: pointer;
-    color: var(--lfp-muted);
-    font-weight: 500;
-    font-size: 0.95rem;
-    line-height: 1;
-    border-bottom: 2px solid transparent;
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px;
-    transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
-}
-
-.lfp-tab:hover {
-    color: var(--lfp-fg);
-    background: var(--lfp-hover);
-}
-
-.lfp-tab.is-active {
-    color: var(--lfp-accent);
-    border-bottom-color: var(--lfp-accent);
-}
-
-.lfp-tab .lfp-tab-icon {
-    width: 16px !important;
-    height: 16px !important;
-    flex: 0 0 16px;
-    display: inline-block;
-    vertical-align: middle;
-}
-
-.lfp-tab .lfp-tab-label {
-    line-height: 1;
-}
-
-.lfp-pane {
-    display: none;
-    padding: 4px 0;
-}
-
-.lfp-pane.is-active {
+#lfp-admin li {
     display: block;
 }
 
-/* ---------- 4. Form controls (the critical fix) ---------- */
-
-/*
- * Sleeky-backend forces: input { padding: 10px; border: none !important;
- * background: #313131 !important } and select { width: 150px;
- * padding: 5px 35px 5px 10px; appearance: none; background-image: ... }.
- * We override with !important and a fixed control height so dropdowns
- * never clip their option text vertically.
- */
-.lfp-field input[type="text"],
-.lfp-field input[type="url"],
-.lfp-field input[type="number"],
-.lfp-field input[type="search"],
-.lfp-field input[type="email"],
-.lfp-field select,
-.lfp-image-input input[type="url"],
-.lfp-prefix-input input,
-#lfp-picker input[type="search"] {
-    width: 100% !important;
-    height: var(--lfp-ctrl-h) !important;
-    min-height: var(--lfp-ctrl-h) !important;
-    line-height: 1.4 !important;
-    padding: 0 var(--lfp-ctrl-px) !important;
-    margin: 0 !important;
-    border: 1px solid var(--lfp-border) !important;
-    border-radius: var(--lfp-ctrl-r) !important;
-    font: inherit !important;
-    color: var(--lfp-fg) !important;
-    background: var(--lfp-bg) !important;
-    box-sizing: border-box !important;
-    box-shadow: none !important;
-    outline: none;
+#lfp-admin label,
+#lfp-admin .lfp-label {
+    color: inherit;
+    font-size: 1em;
 }
 
-.lfp-field textarea {
-    width: 100% !important;
-    padding: 10px var(--lfp-ctrl-px) !important;
-    margin: 0 !important;
-    border: 1px solid var(--lfp-border) !important;
-    border-radius: var(--lfp-ctrl-r) !important;
-    font: inherit !important;
-    line-height: 1.5 !important;
-    color: var(--lfp-fg) !important;
-    background: var(--lfp-bg) !important;
-    box-sizing: border-box !important;
-    resize: vertical;
-    min-height: 60px;
+#lfp-admin a {
+    color: var(--a-accent);
 }
 
-/* Native chevron back on every select — Sleeky paints a custom one with a
-   background-image we just wiped out. */
-.lfp-field select,
-#lfp-form select {
-    appearance: auto !important;
-    -webkit-appearance: auto !important;
-    padding-right: 28px !important;
+#lfp-admin code {
+    font-family: var(--a-mono);
+    font-size: 0.92em;
+    background: var(--a-sunken);
+    color: inherit;
+    padding: 1px 5px;
+    border-radius: var(--a-radius);
+    max-width: none;
 }
 
-.lfp-field input:focus,
-.lfp-field select:focus,
-.lfp-field textarea:focus,
-.lfp-image-input input[type="url"]:focus,
-.lfp-prefix-input input:focus,
-#lfp-picker input[type="search"]:focus {
-    border-color: var(--lfp-accent) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lfp-accent) 30%, transparent) !important;
+#lfp-admin svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.lfp-field input[type="color"] {
-    width: 100% !important;
-    height: var(--lfp-ctrl-h) !important;
-    padding: 2px !important;
-    border: 1px solid var(--lfp-border) !important;
-    border-radius: var(--lfp-ctrl-r) !important;
-    background: var(--lfp-bg) !important;
-    cursor: pointer;
+#lfp-admin :focus-visible {
+    outline: 2px solid var(--a-accent);
+    outline-offset: 1px;
 }
 
-/* Native file inputs are replaced by the .lfp-fileinput wrapper at JS time;
-   this hides the native widget but keeps it in the form so its events and
-   files still flow normally. */
-.lfp-field input[type="file"],
-.lfp-fileinput-native {
+.lfp-visually-hidden {
     position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip: rect(0, 0, 0, 0) !important;
-    white-space: nowrap !important;
-    border: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
 
-.lfp-fileinput {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    position: relative;
+/* ---------------------------------------------------------- Form controls */
+
+#lfp-admin input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"]),
+#lfp-admin select,
+#lfp-admin textarea {
+    --c-bg: var(--a-input);
+    --c-border: var(--a-border-strong);
+    display: block;
+    width: 100% !important;
+    min-height: var(--a-ctrl-h);
+    height: auto;
+    margin: 0 !important;
+    padding: 5px 9px !important;
+    font: inherit;
+    font-size: 1em !important;
+    line-height: 1.4;
+    color: var(--a-fg) !important;
+    background-color: var(--c-bg) !important;
+    border: 1px solid var(--c-border) !important;
+    border-radius: var(--a-radius) !important;
+    box-shadow: none;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
-.lfp-fileinput-trigger {
-    flex: 0 0 auto;
+#lfp-admin input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"]):focus,
+#lfp-admin select:focus,
+#lfp-admin textarea:focus {
+    --c-border: var(--a-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--a-accent) 25%, transparent);
 }
 
-.lfp-fileinput-trigger svg {
-    width: 14px;
-    height: 14px;
-    flex: 0 0 auto;
+#lfp-admin input::placeholder,
+#lfp-admin textarea::placeholder {
+    color: var(--a-muted);
+    opacity: 0.8;
 }
 
-.lfp-fileinput-name {
-    font-size: 0.85rem;
-    color: var(--lfp-muted);
-    word-break: break-all;
-    max-width: 320px;
-    line-height: 1.3;
+#lfp-admin input:disabled {
+    --c-bg: var(--a-sunken);
+    color: var(--a-muted) !important;
 }
 
-.lfp-fileinput-name.is-selected {
-    color: var(--lfp-fg);
-    font-weight: 500;
+#lfp-admin textarea {
+    resize: vertical;
+    min-height: calc(var(--a-ctrl-h) * 2);
 }
 
-.lfp-fileinput-clear {
-    color: var(--lfp-muted);
-    cursor: pointer;
-    font-size: 0.85rem;
-    background: transparent;
-    border: 0;
-    padding: 2px 6px;
-    border-radius: 4px;
-}
-.lfp-fileinput-clear:hover {
-    background: var(--lfp-hover);
-    color: var(--lfp-danger);
-}
-
-/* Small action buttons that JS docks at the right edge of the file picker
-   row. Favicon (set image to destination's favicon) sits left, then clear
-   (×) on the rightmost. Same circular shape, just different hover color. */
-.lfp-image-clear,
-.lfp-image-favicon {
+#lfp-admin select:not([size]) {
     appearance: none;
-    background: transparent;
-    border: 0;
+    padding-right: 28px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 14px !important;
     cursor: pointer;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    padding: 0;
-    color: var(--lfp-muted);
-    font-size: 1rem;
-    line-height: 1;
+}
+
+#lfp-admin select[size] {
+    height: auto;
+    padding: 4px !important;
+    background-image: none !important; /* Sleeky puts a dropdown arrow on every select */
+}
+
+#lfp-admin input[type="checkbox"],
+#lfp-admin input[type="radio"] {
+    appearance: auto;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: none;
+    accent-color: var(--a-accent);
+    cursor: pointer;
+}
+
+#lfp-admin input[type="color"] {
+    width: 40px !important;
+    height: var(--a-ctrl-h) !important;
+    margin: 0 !important;
+    padding: 2px !important;
+    border: 1px solid var(--a-border-strong) !important;
+    border-radius: var(--a-radius) !important;
+    background: var(--a-input) !important;
+    cursor: pointer;
+    flex: none;
+}
+
+#lfp-admin input[type="file"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--a-muted) !important;
+    font-size: 0.95em !important;
+}
+
+#lfp-admin input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 5px 12px;
+    font: inherit;
+    color: var(--a-fg);
+    background: var(--a-surface);
+    border: 1px solid var(--a-border-strong);
+    border-radius: var(--a-radius);
+    cursor: pointer;
+}
+
+#lfp-admin .lfp-mono {
+    font-family: var(--a-mono) !important;
+    font-size: 0.92em !important;
+}
+
+/* ---------------------------------------------------------- Buttons */
+
+#lfp-admin button {
+    font: inherit;
+    width: auto !important;
+}
+
+#lfp-admin .lfp-btn {
+    --b-bg: var(--a-surface);
+    --b-fg: var(--a-fg);
+    --b-border: var(--a-border-strong);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 24px;
-    transition: background 120ms ease, color 120ms ease;
+    gap: 6px;
+    min-height: var(--a-ctrl-h);
+    margin: 0 !important;
+    padding: 0 12px !important;
+    font-size: 1em !important;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--b-fg) !important;
+    background: var(--b-bg) !important;
+    border: 1px solid var(--b-border) !important;
+    border-left-width: 1px !important;
+    border-radius: var(--a-radius) !important;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
-.lfp-image-favicon { margin-left: auto; }
-.lfp-image-clear   { margin-left: 0; }
-.lfp-image-favicon + .lfp-image-clear,
-.lfp-image-clear:only-of-type { margin-left: auto; }
+#lfp-admin .lfp-btn:hover { --b-bg: var(--a-sunken); --b-border: var(--a-accent); }
+#lfp-admin .lfp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.lfp-image-favicon:hover,
-.lfp-image-favicon:focus-visible {
-    background: color-mix(in srgb, var(--lfp-accent) 18%, transparent);
-    color: var(--lfp-accent);
-    outline: none;
+#lfp-admin .lfp-btn-primary { --b-bg: var(--a-accent); --b-fg: var(--a-on-accent); --b-border: var(--a-accent); }
+#lfp-admin .lfp-btn-primary:hover { --b-bg: var(--a-accent-hover); --b-border: var(--a-accent-hover); }
+
+#lfp-admin .lfp-btn-quiet { --b-bg: transparent; --b-fg: var(--a-accent); --b-border: transparent; }
+#lfp-admin .lfp-btn-quiet:hover { --b-bg: var(--a-accent-soft); --b-border: transparent; }
+
+#lfp-admin .lfp-btn-danger { --b-bg: var(--a-danger); --b-fg: #fff; --b-border: var(--a-danger); }
+#lfp-admin .lfp-btn-danger:hover { --b-bg: color-mix(in srgb, var(--a-danger) 85%, #000); }
+html.lfp-theme-dark #lfp-admin .lfp-btn-danger { --b-fg: #1d1d1d; }
+
+#lfp-admin .lfp-btn-danger-quiet { --b-bg: transparent; --b-fg: var(--a-danger); --b-border: transparent; }
+#lfp-admin .lfp-btn-danger-quiet:hover { --b-bg: var(--a-danger-soft); --b-border: transparent; }
+
+#lfp-admin .lfp-btn-sm {
+    min-height: 28px;
+    padding: 0 9px !important;
+    font-size: 0.92em !important;
 }
 
-.lfp-image-clear:hover,
-.lfp-image-clear:focus-visible {
-    background: color-mix(in srgb, var(--lfp-danger) 18%, transparent);
-    color: var(--lfp-danger);
-    outline: none;
+#lfp-admin .lfp-btn-sm svg { width: 14px; height: 14px; }
+
+#lfp-admin .lfp-icon-btn {
+    --b-bg: transparent;
+    --b-fg: var(--a-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px !important;
+    height: 32px;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--b-fg) !important;
+    background: var(--b-bg) !important;
+    border: 0 !important;
+    border-radius: var(--a-radius) !important;
+    cursor: pointer;
 }
+
+#lfp-admin .lfp-icon-btn:hover { --b-bg: var(--a-accent-soft); --b-fg: var(--a-accent); }
+#lfp-admin .lfp-icon-btn[data-danger]:hover { --b-bg: var(--a-danger-soft); --b-fg: var(--a-danger); }
+#lfp-admin .lfp-icon-btn[aria-pressed="true"] { --b-fg: var(--a-warn); }
+#lfp-admin .lfp-icon-btn:disabled { opacity: 0.3; cursor: default; --b-bg: transparent; --b-fg: var(--a-muted); }
+
+/* ---------------------------------------------------------- Header + page bar */
+
+.lfp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin: 8px 0 16px;
+}
+
+#lfp-admin .lfp-head h2 {
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 4px;
+}
+
+#lfp-admin .lfp-head p {
+    color: var(--a-muted);
+    max-width: 60ch;
+}
+
+.lfp-pagebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+#lfp-admin .lfp-pagebar label {
+    font-weight: 600;
+    color: var(--a-muted);
+}
+
+#lfp-admin .lfp-pagebar select {
+    width: auto !important;
+    min-width: 200px;
+    max-width: 320px;
+}
+
+/* ---------------------------------------------------------- Notices */
+
+.lfp-notice {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: var(--a-radius);
+    background: var(--a-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--a-accent) 35%, transparent);
+}
+
+.lfp-notice--success { background: var(--a-success-soft); border-color: color-mix(in srgb, var(--a-success) 40%, transparent); color: var(--a-success); }
+.lfp-notice--warning { background: var(--a-warn-soft); border-color: color-mix(in srgb, var(--a-warn) 40%, transparent); color: var(--a-warn); }
+.lfp-notice--error { background: var(--a-danger-soft); border-color: color-mix(in srgb, var(--a-danger) 40%, transparent); color: var(--a-danger); }
+
+/* ---------------------------------------------------------- Tabs */
+
+.lfp-tabs {
+    position: static;
+    display: flex;
+    gap: 2px;
+    margin: 0 0 18px;
+    border-bottom: 1px solid var(--a-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: transparent;
+    width: auto;
+    height: auto;
+}
+
+#lfp-admin .lfp-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 -1px !important;
+    padding: 10px 14px !important;
+    font-size: 1em !important;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--a-muted) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    cursor: pointer;
+}
+
+#lfp-admin .lfp-tab:hover { color: var(--a-fg) !important; }
+
+#lfp-admin .lfp-tab[aria-selected="true"] {
+    color: var(--a-accent) !important;
+    border-bottom-color: var(--a-accent) !important;
+}
+
+/* ---------------------------------------------------------- Panes, cards, fields */
+
+.lfp-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#lfp-admin .lfp-intro {
+    color: var(--a-muted);
+}
+
+#lfp-admin .lfp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    min-width: 0;
+    padding: 16px 18px 18px;
+    background: var(--a-surface);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-lg);
+}
+
+#lfp-admin .lfp-card legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 2px;
+    padding: 0;
+    font-size: 1.08em;
+    font-weight: 700;
+    color: var(--a-fg);
+}
+
+#lfp-admin .lfp-card legend + * { clear: both; }
+
+.lfp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px 16px;
+    align-items: start;
+}
+
+.lfp-grid-3 { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.lfp-grid-4 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
 .lfp-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
 }
 
-.lfp-field label {
+.lfp-field--narrow { max-width: 460px; }
+
+#lfp-admin .lfp-field > label,
+#lfp-admin .lfp-field > .lfp-label {
     font-weight: 600;
-    font-size: 0.88rem;
-    color: var(--lfp-fg);
 }
 
-.lfp-field small {
-    color: var(--lfp-muted);
-    font-size: 0.78rem;
-    line-height: 1.4;
+#lfp-admin .lfp-optional {
+    font-weight: 400;
+    color: var(--a-muted);
 }
 
-.lfp-field .lfp-mono {
-    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    font-size: 0.85rem;
+#lfp-admin .lfp-help {
+    color: var(--a-muted);
+    font-size: 0.92em;
 }
 
-.lfp-checkbox {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+#lfp-admin .lfp-switch {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-weight: 400;
     cursor: pointer;
-    color: var(--lfp-fg);
-    line-height: 1.4;
 }
 
-.lfp-checkbox input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: var(--lfp-accent);
+#lfp-admin .lfp-switch input { margin-top: 2px !important; }
+
+.lfp-inline-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
 }
 
-.lfp-row {
-    margin: 0 0 12px;
-}
-
-.lfp-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.lfp-subsection {
+    display: flex;
+    flex-direction: column;
     gap: 14px;
-    margin: 0 0 12px;
+    padding-top: 4px;
 }
 
-.lfp-grid-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.lfp-pane-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
 }
 
+.lfp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.lfp-toolbar-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Prefix input: https://site/ [path] */
 .lfp-prefix-input {
     display: flex;
     align-items: stretch;
-    border: 1px solid var(--lfp-border);
-    border-radius: var(--lfp-ctrl-r);
-    background: var(--lfp-bg);
-    height: var(--lfp-ctrl-h);
-    overflow: hidden;
+    min-width: 0;
 }
 
-.lfp-prefix-input span {
-    padding: 0 12px;
-    background: var(--lfp-hover);
-    color: var(--lfp-muted);
-    font-size: 0.88rem;
-    line-height: var(--lfp-ctrl-h);
-    border-right: 1px solid var(--lfp-border);
-    white-space: nowrap;
+.lfp-prefix-input > span {
+    display: flex;
+    align-items: center;
+    max-width: 55%;
+    padding: 0 8px;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 50%;
+    white-space: nowrap;
+    color: var(--a-muted);
+    background: var(--a-sunken);
+    border: 1px solid var(--a-border-strong);
+    border-right: 0;
+    border-radius: var(--a-radius) 0 0 var(--a-radius);
+    direction: rtl; /* keep the end of a long site URL visible */
+    text-align: left;
 }
 
-.lfp-prefix-input input {
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
+#lfp-admin .lfp-prefix-input input {
     flex: 1;
+    min-width: 80px;
+    border-radius: 0 var(--a-radius) var(--a-radius) 0 !important;
 }
 
-.lfp-image-input {
+/* Segmented control (link type, contact card) */
+.lfp-segmented {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px;
+    gap: 2px;
+    background: var(--a-sunken);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-lg);
+}
+
+#lfp-admin .lfp-segmented button {
+    margin: 0 !important;
+    padding: 6px 12px !important;
+    font-size: 0.95em !important;
+    font-weight: 600;
+    color: var(--a-muted) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: var(--a-radius) !important;
+    cursor: pointer;
+}
+
+#lfp-admin .lfp-segmented button[aria-checked="true"],
+#lfp-admin .lfp-segmented button[aria-selected="true"] {
+    color: var(--a-fg) !important;
+    background: var(--a-surface) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+html.lfp-theme-dark #lfp-admin .lfp-segmented button[aria-checked="true"],
+html.lfp-theme-dark #lfp-admin .lfp-segmented button[aria-selected="true"] {
+    background: var(--a-input) !important;
+}
+
+/* Image field: preview + URL + upload/remove */
+.lfp-image-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.lfp-image-preview {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--a-radius-lg);
+    border: 1px solid var(--a-border);
+    background-color: var(--a-sunken);
+    background-image: linear-gradient(45deg, var(--a-border) 25%, transparent 25%, transparent 75%, var(--a-border) 75%),
+        linear-gradient(45deg, var(--a-border) 25%, transparent 25%, transparent 75%, var(--a-border) 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 6px 6px;
+}
+
+.lfp-image-preview[style*="background-image"]:not(.is-empty) {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.lfp-image-preview.is-empty {
+    background-image: none;
+    border-style: dashed;
+}
+
+.lfp-image-preview--square { width: 96px; height: 96px; }
+.lfp-image-preview--square[style*="background-image"]:not(.is-empty) { background-size: cover; }
+
+.lfp-image-controls {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.lfp-thumb {
-    max-width: 80px;
-    max-height: 80px;
-    border-radius: var(--lfp-ctrl-r);
-    border: 1px solid var(--lfp-border);
-}
-
-.lfp-hint {
-    display: block;
-    margin-top: 8px;
-    color: var(--lfp-muted);
-    font-size: 0.78rem;
-}
-
-/* ---------- 5. Buttons (consistent height with controls) ---------- */
-
-.lfp-btn {
-    appearance: none;
-    background: var(--lfp-bg);
-    color: var(--lfp-fg);
-    border: 1px solid var(--lfp-border);
-    height: var(--lfp-ctrl-h);
-    padding: 0 16px;
-    border-radius: var(--lfp-ctrl-r);
-    cursor: pointer;
-    font: inherit;
-    font-weight: 500;
-    line-height: 1;
-    display: inline-flex;
+.lfp-image-actions {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: 6px;
-    text-decoration: none;
-    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
-    box-sizing: border-box;
+}
+
+#lfp-admin .lfp-image-file {
+    color: var(--a-muted);
+    font-size: 0.92em;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
+    max-width: 100%;
 }
 
-.lfp-btn:hover {
-    background: var(--lfp-hover);
-    border-color: color-mix(in srgb, var(--lfp-fg) 25%, var(--lfp-border));
-}
-
-.lfp-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lfp-accent) 35%, transparent);
-}
-
-.lfp-btn-primary {
-    background: var(--lfp-accent);
-    border-color: var(--lfp-accent);
-    color: #fff;
-}
-
-.lfp-btn-primary:hover {
-    background: var(--lfp-accent-2);
-    border-color: var(--lfp-accent-2);
-}
-
-.lfp-btn-danger {
-    color: var(--lfp-danger);
-    border-color: color-mix(in srgb, var(--lfp-danger) 35%, var(--lfp-border));
-}
-
-.lfp-btn-danger:hover {
-    background: color-mix(in srgb, var(--lfp-danger) 12%, transparent);
-}
-
-.lfp-btn-ghost {
-    color: var(--lfp-accent);
-    border-color: var(--lfp-accent);
-    background: color-mix(in srgb, var(--lfp-accent) 8%, transparent);
-}
-
-.lfp-btn-ghost:hover {
-    background: color-mix(in srgb, var(--lfp-accent) 18%, transparent);
-}
-
-.lfp-btn-tight {
-    height: 32px;
-    padding: 0 12px;
-    font-size: 0.85rem;
-}
-
-.lfp-icon-btn {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--lfp-ctrl-r);
-    color: var(--lfp-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    line-height: 1;
-    padding: 0;
-    transition: background 120ms ease, color 120ms ease;
-}
-
-.lfp-icon-btn:hover {
-    background: var(--lfp-hover);
-    color: var(--lfp-fg);
-}
-
-.lfp-icon-danger:hover {
-    background: color-mix(in srgb, var(--lfp-danger) 14%, transparent);
-    color: var(--lfp-danger);
-}
-
-/* ---------- 6. Cards / Fieldsets ---------- */
-
-.lfp-fieldset {
-    border: 1px solid var(--lfp-border);
-    border-radius: var(--lfp-card-r);
-    padding: var(--lfp-card-pad);
-    margin: 24px 0 var(--lfp-section);
-    background: color-mix(in srgb, var(--lfp-elev) 50%, transparent);
-}
-
-.lfp-pane > .lfp-fieldset:first-of-type {
-    margin-top: 28px;
-}
-
-.lfp-fieldset > legend {
-    padding: 0 8px;
-    margin-left: -4px;
-    font-weight: 700;
-    font-size: 0.92rem;
-    color: var(--lfp-fg);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-/* ---------- 7. Tree / link items ---------- */
-
-.lfp-toolbar {
+/* Color input + hex */
+.lfp-color-input {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+#lfp-admin .lfp-color-input code { background: transparent; padding: 0; color: var(--a-muted); }
+#lfp-admin .lfp-color-input input[type="number"] { width: 80px !important; }
+
+/* Keyword pick */
+.lfp-keyword-pick {
+    display: flex;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--a-ctrl-h);
+    min-width: 0;
 }
 
-.lfp-toolbar-tight { margin: 8px 0 4px; }
-
-.lfp-toolbar-hint {
-    color: var(--lfp-muted);
-    font-size: 0.85rem;
-    margin-left: auto;
+#lfp-admin .lfp-keyword-pick code {
+    padding: 3px 8px;
+    background: var(--a-accent-soft);
+    color: var(--a-accent);
 }
 
-.lfp-handle-demo {
-    display: inline-block;
-    padding: 0 4px;
-    border: 1px dashed var(--lfp-border);
-    border-radius: 3px;
-    font-size: 0.8em;
+#lfp-admin .lfp-keyword-target {
+    flex: 1 1 140px;
+    min-width: 0;
+    color: var(--a-muted);
+    font-size: 0.92em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+
+/* Fonts */
+.lfp-font-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#lfp-admin .lfp-font-preview {
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px dashed var(--a-border-strong);
+    border-radius: var(--a-radius-lg);
+    background: var(--a-sunken);
+    line-height: 1.3;
+}
+
+/* Beats Sleeky's div{font-family:… !important}. */
+#lfp-admin .lfp-font-preview,
+#lfp-admin .lfp-font-preview * { font-family: var(--lfp-preview-font, inherit) !important; }
+#lfp-admin .lfp-font-preview :is(.lfp-fp-title, .lfp-fp-group, .lfp-fp-link) {
+    font-family: var(--lfp-preview-heading, var(--lfp-preview-font, inherit)) !important;
+}
+#lfp-admin .lfp-font-group + .lfp-font-group {
+    padding-top: 14px;
+    border-top: 1px solid var(--a-border);
+}
+#lfp-admin .lfp-font-group { display: grid; gap: 14px; }
+
+#lfp-admin .lfp-fp-title { font-weight: 700; }
+#lfp-admin .lfp-fp-tagline,
+#lfp-admin .lfp-fp-body { color: var(--a-muted); }
+#lfp-admin .lfp-fp-group { margin-top: 6px; font-weight: 700; }
+#lfp-admin .lfp-fp-link { font-weight: 600; }
+
+/* Danger zone rows */
+.lfp-danger-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.lfp-danger-row + .lfp-danger-row {
+    padding-top: 12px;
+    border-top: 1px solid var(--a-border);
+}
+
+/* ---------------------------------------------------------- Link tree */
 
 .lfp-tree {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-height: 60px;
-    padding: 10px;
-    border: 1px dashed var(--lfp-border);
-    border-radius: var(--lfp-card-r);
-    background: color-mix(in srgb, var(--lfp-hover) 35%, transparent);
+    gap: 6px;
 }
 
-.lfp-tree-children {
-    margin-top: 10px;
-    padding: 10px;
-    background: color-mix(in srgb, var(--lfp-hover) 60%, transparent);
-}
-
-.lfp-tree.is-drop-target {
-    background: color-mix(in srgb, var(--lfp-accent) 8%, transparent);
-    border-color: var(--lfp-accent);
-}
-
-.lfp-item {
-    background: var(--lfp-card);
-    border: 1px solid var(--lfp-border);
-    border-radius: var(--lfp-card-r);
-    box-shadow: var(--lfp-shadow-sm);
-    transition: opacity 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-
-.lfp-item:hover {
-    box-shadow: var(--lfp-shadow-md);
-}
-
-.lfp-item.is-dragging { opacity: 0.4; }
-.lfp-item.is-drop-above { border-top: 2px solid var(--lfp-accent); }
-.lfp-item.is-drop-below { border-bottom: 2px solid var(--lfp-accent); }
-
-.lfp-item--category {
-    border-left: 3px solid var(--lfp-accent);
-}
-
-.lfp-item-head {
+#lfp-admin .lfp-row-main {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
+    gap: 8px;
+    min-height: 54px;
+    padding: 6px 6px 6px 2px;
+    background: var(--a-surface);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-lg);
+    transition: border-color 120ms ease, background-color 120ms ease;
 }
 
-.lfp-handle {
+#lfp-admin .lfp-row-main:hover {
+    border-color: var(--a-border-strong);
+}
+
+#lfp-admin .lfp-row--group {
+    padding: 6px;
+    background: var(--a-sunken);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-lg);
+}
+
+#lfp-admin .lfp-row--group > .lfp-row-main {
+    background: transparent;
+    border-color: transparent;
+    padding-left: 0;
+}
+
+#lfp-admin .lfp-row--group > .lfp-row-main .lfp-row-title {
+    font-size: 1.05em;
+}
+
+#lfp-admin .lfp-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px !important;
+    height: 40px;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--a-muted) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: var(--a-radius) !important;
     cursor: grab;
-    color: var(--lfp-muted);
-    font-size: 1.05rem;
-    user-select: none;
-    padding: 4px 6px;
-    border-radius: 4px;
-    line-height: 1;
+    touch-action: none;
+    flex: none;
 }
 
-.lfp-handle:hover {
-    background: var(--lfp-hover);
-    color: var(--lfp-fg);
-}
+#lfp-admin .lfp-handle:hover { color: var(--a-accent) !important; }
 
-.lfp-handle:active { cursor: grabbing; }
-
-.lfp-item-thumb {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--lfp-ctrl-r);
-    background: var(--lfp-hover);
-    flex: 0 0 auto;
-    background-size: cover;
+.lfp-row-thumb {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--a-radius);
+    background-color: var(--a-sunken);
+    background-size: contain;
     background-position: center;
+    background-repeat: no-repeat;
+    color: var(--a-muted);
 }
 
-.lfp-item-meta {
+.lfp-row--group .lfp-row-thumb { background-color: var(--a-surface); }
+
+#lfp-admin .lfp-row-body {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 1px;
-    overflow: hidden;
+    margin: 0 !important;
+    padding: 4px 6px !important;
+    font-size: 1em !important;
+    text-align: left;
+    color: var(--a-fg) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: var(--a-radius) !important;
+    cursor: pointer;
 }
 
-.lfp-item-keyword {
-    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-    font-size: 0.85rem;
-    color: var(--lfp-accent);
-}
-
-.lfp-item-fallback,
-.lfp-item-cat-count {
-    font-size: 0.8rem;
-    color: var(--lfp-muted);
-    white-space: nowrap;
+#lfp-admin .lfp-row-body > span {
+    display: block;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.lfp-item-cat-title {
-    font-size: 0.95rem;
-    color: var(--lfp-fg);
+#lfp-admin .lfp-row-title { font-weight: 600; }
+#lfp-admin .lfp-row-meta { color: var(--a-muted); font-size: 0.9em; }
+#lfp-admin .lfp-row-body:hover .lfp-row-title { color: var(--a-accent); }
+
+#lfp-admin .lfp-badge {
+    flex: none;
+    padding: 1px 8px;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--a-warn);
+    background: var(--a-warn-soft);
+    border-radius: 999px;
 }
 
-.lfp-item-body {
-    padding: 0 16px 16px;
-    border-top: 1px dashed var(--lfp-border);
-    margin-top: 4px;
+.lfp-row-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1px;
 }
 
-/* ---------- 8. Social media list (refactored) ---------- */
+#lfp-admin .lfp-row.is-hidden > .lfp-row-main .lfp-row-thumb,
+#lfp-admin .lfp-row.is-hidden > .lfp-row-main .lfp-row-body {
+    opacity: 0.5;
+}
 
-#lfp-socials {
+#lfp-admin .lfp-row.is-missing > .lfp-row-main .lfp-row-meta { color: var(--a-danger); }
+
+#lfp-admin .lfp-children {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
+    gap: 4px;
+    margin: 2px 0 0 26px;
+    min-height: 10px;
 }
 
-.lfp-social-row {
+#lfp-admin .lfp-children:empty {
+    min-height: 48px;
+    border: 1px dashed var(--a-border-strong);
+    border-radius: var(--a-radius-lg);
+}
+
+#lfp-admin .lfp-children:empty::before {
+    content: "Drag links here, or add one below.";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    color: var(--a-muted);
+    font-size: 0.92em;
+}
+
+#lfp-admin .lfp-row.is-collapsed > .lfp-children,
+#lfp-admin .lfp-row.is-collapsed > .lfp-group-add { display: none; }
+#lfp-admin .lfp-collapse { flex: none; margin-left: -6px !important; }
+#lfp-admin .lfp-collapse svg { transition: transform 150ms ease; }
+#lfp-admin .lfp-row.is-collapsed .lfp-collapse svg { transform: rotate(-90deg); }
+
+.lfp-group-add {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    background: var(--lfp-card);
-    border: 1px solid var(--lfp-border);
-    border-radius: var(--lfp-card-r);
-    transition: opacity 160ms ease, box-shadow 160ms ease;
+    gap: 4px;
+    margin: 4px 0 0 26px;
 }
 
-.lfp-social-row:hover { box-shadow: var(--lfp-shadow-sm); }
-.lfp-social-row.is-dragging { opacity: 0.4; }
-.lfp-social-row.is-drop-above { border-top: 2px solid var(--lfp-accent); }
-.lfp-social-row.is-drop-below { border-bottom: 2px solid var(--lfp-accent); }
+#lfp-admin .lfp-row.is-dragging > .lfp-row-main,
+#lfp-admin .lfp-row--group.is-dragging {
+    border-color: var(--a-accent);
+    background: var(--a-accent-soft);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
 
-.lfp-social-row > * { min-width: 0; }
+#lfp-admin .lfp-row.is-flash > .lfp-row-main {
+    animation: lfp-flash 1.4s ease;
+}
 
-.lfp-social-row .lfp-handle { flex: 0 0 auto; }
+@keyframes lfp-flash {
+    0%, 30% { border-color: var(--a-accent); background-color: var(--a-accent-soft); }
+}
+
+html.lfp-is-sorting,
+html.lfp-is-sorting * {
+    cursor: grabbing !important;
+    user-select: none !important;
+}
+
+#lfp-admin .lfp-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--a-muted);
+    border: 1px dashed var(--a-border-strong);
+    border-radius: var(--a-radius-lg);
+}
+
+#lfp-admin .lfp-empty-state strong { color: var(--a-fg); }
+
+/* ---------------------------------------------------------- Social buttons */
+
+.lfp-socials {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px !important;
+}
+
+#lfp-admin .lfp-social {
+    display: grid;
+    grid-template-columns: auto 28px minmax(120px, 1fr) 120px minmax(160px, 2fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 2px;
+    background: var(--a-surface);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-lg);
+}
+
+#lfp-admin .lfp-social.is-dragging { border-color: var(--a-accent); background: var(--a-accent-soft); }
 
 .lfp-social-icon {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
-.lfp-social-icon svg {
-    width: 22px;
-    height: 22px;
-}
+#lfp-admin .lfp-social-icon svg { width: 20px; height: 20px; stroke: none; }
 
-/* Selects override Sleeky's fixed width:150 — these use flex sizing. */
-.lfp-social-platform,
-.lfp-social-source,
-#lfp-form .lfp-social-row select {
-    flex: 1 1 auto;
-    width: auto !important;
-    min-width: 160px !important;
-    height: var(--lfp-ctrl-h) !important;
-    line-height: 1.4 !important;
-    padding: 0 28px 0 12px !important;
-    appearance: auto !important;
-    -webkit-appearance: auto !important;
-    border: 1px solid var(--lfp-border) !important;
-    border-radius: var(--lfp-ctrl-r) !important;
-    background: var(--lfp-bg) !important;
-    color: var(--lfp-fg) !important;
-    font: inherit !important;
-    box-sizing: border-box !important;
-}
-
-.lfp-social-platform { flex: 1 1 200px; min-width: 180px !important; }
-.lfp-social-source   { flex: 0 0 160px; min-width: 150px !important; max-width: 200px; }
-
-.lfp-social-row .lfp-social-url {
-    flex: 1 1 240px;
-    min-width: 200px;
-    height: var(--lfp-ctrl-h) !important;
-    line-height: 1.4 !important;
-    padding: 0 var(--lfp-ctrl-px) !important;
-    border: 1px solid var(--lfp-border) !important;
-    border-radius: var(--lfp-ctrl-r) !important;
-    background: var(--lfp-bg) !important;
-    color: var(--lfp-fg) !important;
-    font: inherit !important;
-    box-sizing: border-box !important;
-    margin: 0 !important;
-}
-
-.lfp-social-row .lfp-social-url:focus {
-    border-color: var(--lfp-accent) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lfp-accent) 30%, transparent) !important;
-    outline: none;
-}
-
-.lfp-social-keyword-wrap {
-    flex: 1 1 240px;
-    min-width: 200px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.lfp-social-keyword {
-    flex: 1;
-    min-width: 0;
-    height: var(--lfp-ctrl-h);
-    line-height: var(--lfp-ctrl-h);
-    padding: 0 12px;
-    background: var(--lfp-hover);
-    border-radius: var(--lfp-ctrl-r);
-    color: var(--lfp-accent);
-    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-    font-size: 0.88rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    border: 1px solid var(--lfp-border);
-}
-
-.lfp-social-row [data-lfp-social-remove] { margin-left: auto; }
-
-@media (max-width: 720px) {
-    .lfp-social-platform,
-    .lfp-social-source { flex-basis: 100%; }
-    .lfp-social-source { max-width: none; }
-}
-
-/* ---------- 9. Font picker ---------- */
-
-.lfp-font-picker {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.lfp-font-picker select {
-    height: 180px !important;
-    padding: 6px !important;
-    line-height: 1.6 !important;
-}
-
-.lfp-font-preview {
-    margin-top: 12px;
-    padding: 16px 18px;
-    border: 1px solid var(--lfp-border);
-    border-radius: var(--lfp-card-r);
-    background: var(--lfp-bg);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-height: 120px;
-    transition: font-family 200ms ease;
-}
-
-.lfp-font-preview-row {
-    line-height: 1.3;
-}
-
-/* ---------- 10. Instagram grid (admin) ---------- */
+/* ---------------------------------------------------------- Image grid */
 
 .lfp-imgrid-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin: 12px 0;
+    max-width: 560px;
 }
 
 .lfp-imgrid-tile,
-.lfp-imgrid-add {
+#lfp-admin .lfp-imgrid-add {
     position: relative;
-    aspect-ratio: 1 / 1;
-    border: 1px solid var(--lfp-border);
-    border-radius: var(--lfp-card-r);
+    aspect-ratio: 1;
+    border-radius: var(--a-radius-lg);
     overflow: hidden;
-    background: var(--lfp-hover);
-    transition: opacity 160ms ease, border-color 160ms ease;
 }
 
-.lfp-imgrid-tile.is-dragging { opacity: 0.4; }
-.lfp-imgrid-tile.is-drop-target {
-    outline: 2px solid var(--lfp-accent);
-    outline-offset: -2px;
-}
+.lfp-imgrid-tile { background: var(--a-sunken); }
+.lfp-imgrid-tile.is-dragging { outline: 2px solid var(--a-accent); opacity: 0.7; }
 
-.lfp-imgrid-tile.lfp-imgrid-needs-details::before {
-    content: 'needs link';
-    position: absolute;
-    top: 6px;
-    right: 36px;
-    z-index: 2;
-    background: var(--lfp-warn);
-    color: #1f2937;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 2px 6px;
-    border-radius: 3px;
-    pointer-events: none;
-}
-
-.lfp-imgrid-tile .lfp-handle {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    z-index: 2;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    border-radius: 4px;
-    padding: 2px 6px;
-    font-size: 0.85rem;
-}
-
-.lfp-imgrid-edit {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    padding: 0;
-    position: relative;
-    display: block;
-}
-
-.lfp-imgrid-img {
+#lfp-admin .lfp-imgrid-open {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center;
-    background-color: var(--lfp-hover);
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    background-size: cover !important;
+    background-position: center !important;
+    cursor: pointer;
 }
 
-.lfp-imgrid-overlay {
+.lfp-imgrid-caption {
     position: absolute;
-    inset: auto 0 0 0;
-    padding: 8px 10px;
-    color: #fff;
-    background: linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0));
-    font-size: 0.8rem;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 14px 8px 6px;
+    font-size: 0.85em;
     font-weight: 600;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     pointer-events: none;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 
-.lfp-imgrid-overlay.is-empty { display: none; }
+.lfp-imgrid-flag {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    font-size: 0.8em;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #5a3b00;
+    background: #ffd66b;
+    border-radius: 999px;
+    pointer-events: none;
+}
 
-.lfp-imgrid-remove {
+#lfp-admin .lfp-imgrid-handle,
+#lfp-admin .lfp-imgrid-remove {
     position: absolute;
     top: 6px;
-    right: 6px;
-    z-index: 2;
-    background: rgba(0, 0, 0, 0.6);
-    color: #fff;
-    border-radius: 999px;
-    width: 26px;
-    height: 26px;
-    padding: 0;
+    width: 30px !important;
+    height: 30px;
+    color: #fff !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+    border-radius: 999px !important;
 }
 
-.lfp-imgrid-remove:hover {
-    background: var(--lfp-danger);
-    color: #fff;
-}
+#lfp-admin .lfp-imgrid-handle { left: 6px; }
+#lfp-admin .lfp-imgrid-remove { right: 6px; }
+#lfp-admin .lfp-imgrid-remove:hover { background: var(--a-danger) !important; color: #fff !important; }
 
-.lfp-imgrid-add {
-    background: transparent;
-    border: 2px dashed var(--lfp-border);
-    cursor: pointer;
-    color: var(--lfp-muted);
+#lfp-admin .lfp-imgrid-add {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
-}
-
-.lfp-imgrid-add:hover {
-    border-color: var(--lfp-accent);
-    color: var(--lfp-accent);
-    background: color-mix(in srgb, var(--lfp-accent) 6%, transparent);
-}
-
-.lfp-imgrid-add-icon { font-size: 2rem; line-height: 1; }
-.lfp-imgrid-add-label { font-size: 0.85rem; font-weight: 500; }
-
-/* ---------- 11. Dialogs (shared base) ---------- */
-
-#lfp-picker,
-#lfp-imgrid-dialog,
-#lfp-confirm {
-    width: min(640px, 92vw);
-    max-height: 90vh;
-    border: 0;
-    border-radius: 14px;
-    padding: 0;
-    background: var(--lfp-bg);
-    color: var(--lfp-fg);
-    box-shadow: var(--lfp-shadow-md);
-    overflow: hidden;
-}
-
-#lfp-picker { max-height: 80vh; }
-#lfp-confirm { width: min(440px, 92vw); }
-
-#lfp-picker::backdrop,
-#lfp-imgrid-dialog::backdrop,
-#lfp-confirm::backdrop {
-    background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(4px);
-}
-
-/* Confirm dialog body */
-.lfp-confirm-body {
-    padding: 18px 22px 4px;
-}
-.lfp-confirm-body p {
-    margin: 0;
-    color: var(--lfp-fg);
-    line-height: 1.5;
-    font-size: 0.95rem;
-}
-
-.lfp-picker-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--lfp-border);
-}
-
-.lfp-picker-head h3 {
-    margin: 0;
-    font-size: 1.05rem;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0.95em !important;
     font-weight: 600;
-}
-
-.lfp-picker-search {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--lfp-border);
-}
-
-.lfp-picker-search input {
-    width: 100%;
-    height: var(--lfp-ctrl-h);
-    line-height: 1.4;
-    padding: 0 var(--lfp-ctrl-px);
-    border: 1px solid var(--lfp-border);
-    border-radius: var(--lfp-ctrl-r);
-    background: var(--lfp-card);
-    color: var(--lfp-fg);
-    font: inherit;
-    box-sizing: border-box;
-}
-
-.lfp-picker-list {
-    list-style: none;
-    margin: 0;
-    padding: 6px;
-    max-height: 50vh;
-    overflow-y: auto;
-}
-
-.lfp-picker-list li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    border-radius: var(--lfp-ctrl-r);
+    color: var(--a-accent) !important;
+    background: transparent !important;
+    border: 1px dashed var(--a-border-strong) !important;
     cursor: pointer;
 }
 
-.lfp-picker-list li:hover,
-.lfp-picker-list li.is-active {
-    background: var(--lfp-hover);
-}
+#lfp-admin .lfp-imgrid-add:hover { background: var(--a-accent-soft) !important; border-color: var(--a-accent) !important; }
+#lfp-admin .lfp-imgrid-add svg { width: 22px; height: 22px; }
 
-.lfp-picker-list .lfp-pick-keyword {
-    color: var(--lfp-accent);
-    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-    font-size: 0.85rem;
-}
+/* ---------------------------------------------------------- Save bar */
 
-.lfp-picker-list .lfp-pick-title {
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.lfp-picker-list .lfp-pick-url {
-    font-size: 0.8rem;
-    color: var(--lfp-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.lfp-picker-foot {
-    padding: 10px 18px;
-    border-top: 1px solid var(--lfp-border);
-    color: var(--lfp-muted);
-    font-size: 0.8rem;
-    text-align: center;
-}
-
-/* Instagram dialog body extends the same shell. */
-#lfp-imgrid-form {
-    display: flex;
-    flex-direction: column;
-    max-height: 90vh;
-}
-
-.lfp-imgrid-form {
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    overflow-y: auto;
-}
-
-.lfp-imgrid-image-block {
-    display: grid;
-    grid-template-columns: 96px 1fr;
-    gap: 14px;
-    align-items: start;
-}
-
-.lfp-imgrid-preview {
-    width: 96px;
-    height: 96px;
-    border-radius: var(--lfp-ctrl-r);
-    background-color: var(--lfp-hover);
-    background-size: cover;
-    background-position: center;
-    border: 1px solid var(--lfp-border);
-}
-
-.lfp-imgrid-image-fields {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.lfp-imgrid-label {
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-
-.lfp-imgrid-required { color: var(--lfp-danger); }
-
-.lfp-keyword-pick {
+#lfp-admin .lfp-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
     display: flex;
     align-items: center;
-    gap: 8px;
-}
-
-.lfp-keyword-pick code {
-    flex: 1;
-    min-width: 0;
-    height: var(--lfp-ctrl-h);
-    line-height: var(--lfp-ctrl-h);
-    padding: 0 12px;
-    background: var(--lfp-hover);
-    border-radius: var(--lfp-ctrl-r);
-    border: 1px solid var(--lfp-border);
-    color: var(--lfp-accent);
-    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-    font-size: 0.9rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.lfp-imgrid-foot {
-    display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    padding: 12px 18px;
-    border-top: 1px solid var(--lfp-border);
-    background: var(--lfp-bg);
+    gap: 14px;
+    margin-top: 20px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--a-surface) 94%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--a-border);
+    border-bottom: 0;
+    border-radius: var(--a-radius-lg) var(--a-radius-lg) 0 0;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.06);
 }
 
-/* ---------- 12. Action bar + plugin footer ---------- */
-
-.lfp-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid var(--lfp-border);
+#lfp-admin .lfp-savebar-status {
+    color: var(--a-muted);
+    font-size: 0.95em;
 }
 
-/* Per-tab reset action sits at the bottom of each tab pane, separated
-   from the content above by a thin rule so it reads as "danger zone". */
-.lfp-pane-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 28px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--lfp-border);
+#lfp-admin .lfp-savebar.is-dirty .lfp-savebar-status {
+    color: var(--a-warn);
+    font-weight: 600;
 }
 
-/* -------- Contact card tabs */
-
-.lfp-contact {
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--lfp-border);
+#lfp-admin .lfp-savebar.is-dirty .lfp-savebar-status::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
 }
 
-.lfp-contact-tabs {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--lfp-border);
-}
-
-.lfp-contact-tab {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    padding: 8px 12px;
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
-    color: var(--lfp-muted);
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color 120ms ease, border-color 120ms ease;
-}
-
-.lfp-contact-tab:hover { color: var(--lfp-fg); }
-
-.lfp-contact-tab.is-active {
-    color: var(--lfp-accent);
-    border-bottom-color: var(--lfp-accent);
-}
-
-.lfp-contact-pane {
-    display: none;
-}
-
-.lfp-contact-pane.is-active {
-    display: block;
-}
-
-.lfp-pluginfoot {
-    margin-top: 28px;
-    padding-top: 16px;
-    border-top: 1px solid var(--lfp-border);
+#lfp-admin .lfp-pluginfoot {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    color: var(--lfp-muted);
-    font-size: 0.85rem;
+    justify-content: center;
+    gap: 6px;
+    margin: 18px 0 8px;
+    color: var(--a-muted);
+    font-size: 0.9em;
 }
 
-.lfp-pluginfoot-name a {
-    color: inherit;
-    text-decoration: none;
-    border-bottom: 1px dotted color-mix(in srgb, var(--lfp-fg) 30%, transparent);
+#lfp-admin .lfp-pluginfoot a { color: inherit; }
+
+/* ---------------------------------------------------------- Dialogs */
+
+#lfp-admin .lfp-dialog {
+    width: min(560px, calc(100vw - 16px));
+    max-width: none;
+    max-height: min(88vh, 900px);
+    margin: auto;
+    padding: 0;
+    color: var(--a-fg);
+    background: var(--a-surface);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-lg);
+    box-shadow: var(--a-shadow);
+    overflow: hidden;
 }
-.lfp-pluginfoot-name a:hover {
-    color: var(--lfp-accent);
-    border-bottom-color: var(--lfp-accent);
+
+#lfp-admin .lfp-dialog--wide { width: min(760px, calc(100vw - 16px)); }
+#lfp-admin .lfp-dialog--small { width: min(420px, calc(100vw - 16px)); }
+
+#lfp-admin .lfp-dialog::backdrop {
+    background: rgba(10, 20, 30, 0.5);
 }
-.lfp-pluginfoot-name strong {
-    color: var(--lfp-fg);
+
+#lfp-admin .lfp-dialog-form {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+    margin: 0;
+}
+
+#lfp-admin .lfp-dialog-head,
+#lfp-admin .lfp-dialog-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+#lfp-admin .lfp-dialog-head {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--a-border);
+}
+
+#lfp-admin .lfp-dialog-head h3 {
+    font-size: 1.15em;
+    font-weight: 700;
+}
+
+#lfp-admin .lfp-dialog-foot {
+    border-top: 1px solid var(--a-border);
+    background: var(--a-sunken);
+}
+
+.lfp-dialog-foot-spacer { flex: 1; }
+
+#lfp-admin .lfp-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+#lfp-admin .lfp-dialog-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--a-border);
+}
+
+#lfp-admin .lfp-dialog-section h4 {
+    font-size: 1em;
+    font-weight: 700;
+}
+
+#lfp-admin .lfp-dialog-body > div[data-for="link"] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#lfp-admin .lfp-form-error {
+    color: var(--a-danger);
     font-weight: 600;
 }
 
-.lfp-pluginfoot-credit a {
-    color: var(--lfp-accent);
-    text-decoration: none;
-    border-bottom: 1px dotted color-mix(in srgb, var(--lfp-accent) 50%, transparent);
+/* Shortlink picker */
+#lfp-admin .lfp-picker-body { gap: 10px; }
+
+#lfp-admin .lfp-picker-list {
+    max-height: 55vh;
+    overflow-y: auto;
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius);
 }
 
-.lfp-pluginfoot-credit a:hover {
-    border-bottom-color: var(--lfp-accent);
+#lfp-admin .lfp-picker-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 10px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--a-border);
+    cursor: pointer;
 }
 
-/* ---------- 13. Responsive ---------- */
+#lfp-admin .lfp-picker-list li:last-child { border-bottom: 0; }
+#lfp-admin .lfp-picker-list li:hover,
+#lfp-admin .lfp-picker-list li:focus { background: var(--a-accent-soft); outline: none; }
+#lfp-admin .lfp-picker-list .lfp-picker-empty { display: block; color: var(--a-muted); cursor: default; }
+
+#lfp-admin .lfp-pick-keyword { grid-row: span 2; font-family: var(--a-mono); font-weight: 600; color: var(--a-accent); }
+#lfp-admin .lfp-pick-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lfp-admin .lfp-pick-url { color: var(--a-muted); font-size: 0.9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------------------------------------------------------- Small screens */
 
 @media (max-width: 720px) {
-    .lfp-grid,
-    .lfp-grid-3 {
-        grid-template-columns: 1fr;
+    #lfp-admin .lfp-social {
+        grid-template-columns: auto 28px 1fr auto;
     }
-    .lfp-toolbar-hint {
-        margin-left: 0;
-        flex-basis: 100%;
+    #lfp-admin .lfp-social > [data-k="source"],
+    #lfp-admin .lfp-social > [data-k="url"],
+    #lfp-admin .lfp-social > [data-k="kwwrap"] {
+        grid-column: 2 / -1;
     }
-    .lfp-pagehead {
-        flex-direction: column;
+}
+
+@media (max-width: 640px) {
+    #lfp-admin .lfp-row-main {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        row-gap: 0;
+    }
+    #lfp-admin .lfp-row--group > .lfp-row-main { grid-template-columns: auto auto auto minmax(0, 1fr) auto; }
+    #lfp-admin .lfp-row-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        margin-top: -4px;
+    }
+    #lfp-admin .lfp-children,
+    #lfp-admin .lfp-group-add { margin-left: 8px; }
+    .lfp-pagebar { width: 100%; }
+    #lfp-admin .lfp-pagebar select { min-width: 0; max-width: none; flex: 1 1 180px; }
+    #lfp-admin .lfp-icon-btn { width: 40px !important; height: 40px; }
+    #lfp-admin .lfp-handle { width: 36px !important; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #lfp-admin *, #lfp-admin *::before, #lfp-admin *::after {
+        animation: none !important;
+        transition: none !important;
     }
 }

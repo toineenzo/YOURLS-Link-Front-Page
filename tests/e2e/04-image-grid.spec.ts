@@ -62,9 +62,15 @@ test.describe('Image grid: bulk upload, mixed sources, title visibility modes', 
 
     await page.goto(ADMIN_PATH);
     await page.locator('button[data-tab="image_grid"]').click();
-    await expect(page.locator('section[data-pane="image_grid"]')).toHaveClass(
-      /is-active/
-    );
+    await expect(page.locator('section[data-pane="image_grid"]')).toBeVisible();
+
+    // Start from an empty grid so the suite can re-run against a kept database.
+    if (await page.locator('#lfp-imgrid-grid .lfp-imgrid-tile').count()) {
+      await page.locator('[data-lfp-reset="image_grid"]').click();
+      await page.locator('#lfp-confirm-ok').click();
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('#lfp-imgrid-grid .lfp-imgrid-tile')).toHaveCount(0);
+    }
 
     // Enable the grid + bump the visible count so all six tiles render on the
     // public page without the "Show more" button hiding the back half.
@@ -94,7 +100,7 @@ test.describe('Image grid: bulk upload, mixed sources, title visibility modes', 
       const tileNode = page
         .locator('#lfp-imgrid-grid .lfp-imgrid-tile')
         .nth(tile.index);
-      await tileNode.locator('[data-lfp-imgrid-edit]').click();
+      await tileNode.locator('[data-k="edit"]').click();
 
       const dialog = page.locator('#lfp-imgrid-dialog');
       await expect(dialog).toBeVisible();
@@ -127,7 +133,7 @@ test.describe('Image grid: bulk upload, mixed sources, title visibility modes', 
     }
 
     // Persist all six tiles via the form's main Save button.
-    await page.locator('button[type=submit].lfp-btn-primary').click();
+    await page.locator('#lfp-form button[type=submit]').click();
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('saved=1');
 

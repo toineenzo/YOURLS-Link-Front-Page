@@ -1,4 +1,6 @@
-FROM php:8.4-apache
+# PHP version is a build arg so CI / local runs can cover 8.1 - 8.6.
+ARG PHP_VERSION=8.4
+FROM php:${PHP_VERSION}-apache
 
 # YOURLS needs mysqli + mod_rewrite. git so composer can install YOURLS' deps,
 # unzip / curl for fetching the source, libpng-dev for any GD bits composer
@@ -34,7 +36,7 @@ RUN curl -fsSL "https://github.com/YOURLS/YOURLS/archive/refs/tags/${YOURLS_VERS
     && chown -R www-data:www-data /var/www/html
 
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
+# Strip CRLF in case the repo was checked out on Windows.
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod +x /usr/local/bin/docker-entrypoint.sh
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["apache2-foreground"]

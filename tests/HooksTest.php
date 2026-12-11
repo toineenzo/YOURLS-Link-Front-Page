@@ -10,9 +10,7 @@ declare(strict_types=1);
 
 class HooksTest extends PHPUnit\Framework\TestCase
 {
-    /**
-     * @dataProvider provideExpectedActions
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideExpectedActions')]
     public function test_action_is_registered(string $hook, string $callback): void
     {
         $filters = yourls_get_filters($hook);
@@ -38,9 +36,7 @@ class HooksTest extends PHPUnit\Framework\TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideExpectedFilters
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideExpectedFilters')]
     public function test_filter_is_registered(string $hook, string $callback): void
     {
         $filters = yourls_get_filters($hook);
@@ -58,6 +54,7 @@ class HooksTest extends PHPUnit\Framework\TestCase
     {
         return [
             'admin row action injection' => ['table_add_row_action_array', 'lfp_table_row_action'],
+            'page paths are reserved'    => ['keyword_is_reserved',        'lfp_filter_keyword_is_reserved'],
         ];
     }
 }

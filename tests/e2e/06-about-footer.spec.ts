@@ -27,14 +27,14 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
 
   const poweredByText = `Custom Brand ${stamp}`;
   const poweredByUrl = 'https://example.com/brand';
-  const footerCustomHtml = `<p data-test-marker="${stamp}">Custom footer note ${stamp}</p>`;
+  const footerCustomHtml = `<p data-test-marker="${stamp}">Custom footer note ${stamp}</p>\n\n**Bold ${stamp}**`;
 
   test('About-me: enable + photo + text rendered on the public page', async ({
     page,
     errors,
   }) => {
     await page.goto(ADMIN_PATH);
-    await page.locator('button[data-tab="general"]').click();
+    await page.locator('button[data-tab="profile"]').click();
 
     const enabled = page.locator('input[name="about_enabled"]');
     if (!(await enabled.isChecked())) {
@@ -45,11 +45,11 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
     // fieldset; scope to that to avoid hitting site_logo / site_favicon.
     const aboutFieldset = page.locator('fieldset:has(legend:has-text("About me"))');
     await aboutFieldset
-      .locator('input[name="about_image"][type="url"]')
+      .locator('input[name="about_image"][data-lfp-image-url]')
       .fill(aboutImageUrl);
     await page.locator('#lfp-about-text').fill(aboutText);
 
-    await page.locator('button[type=submit].lfp-btn-primary').click();
+    await page.locator('#lfp-form button[type=submit]').click();
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('saved=1');
 
@@ -71,7 +71,7 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
     errors,
   }) => {
     await page.goto(ADMIN_PATH);
-    await page.locator('button[data-tab="general"]').click();
+    await page.locator('button[data-tab="profile"]').click();
 
     // Personal tab is active by default — no need to click the contact-tab,
     // but be defensive in case test ordering changes.
@@ -89,7 +89,7 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
       .locator('textarea[name="about_personal_address"]')
       .fill(personal.address);
 
-    await page.locator('button[type=submit].lfp-btn-primary').click();
+    await page.locator('#lfp-form button[type=submit]').click();
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('saved=1');
 
@@ -143,7 +143,7 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
     errors,
   }) => {
     await page.goto(ADMIN_PATH);
-    await page.locator('button[data-tab="general"]').click();
+    await page.locator('button[data-tab="profile"]').click();
     await page.locator('button[data-contact-tab="business"]').click();
 
     await page.locator('input[name="about_business_enabled"]').check();
@@ -161,7 +161,7 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
       .locator('input[name="about_business_website"]')
       .fill(business.website);
 
-    await page.locator('button[type=submit].lfp-btn-primary').click();
+    await page.locator('#lfp-form button[type=submit]').click();
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('saved=1');
 
@@ -208,7 +208,7 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
     errors,
   }) => {
     await page.goto(ADMIN_PATH);
-    await page.locator('button[data-tab="general"]').click();
+    await page.locator('button[data-tab="profile"]').click();
 
     // Hide the login link, keep the Powered-by attribution but customise it.
     const loginLink = page.locator('input[name="show_login_link"]');
@@ -223,7 +223,7 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
     await page.locator('#lfp-pby-url').fill(poweredByUrl);
     await page.locator('#lfp-footer-html').fill(footerCustomHtml);
 
-    await page.locator('button[type=submit].lfp-btn-primary').click();
+    await page.locator('#lfp-form button[type=submit]').click();
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('saved=1');
 
@@ -238,13 +238,15 @@ test.describe('About-me, contact cards, vCard downloads, footer', () => {
     await expect(poweredAnchor).toContainText(poweredByText);
     expect(await poweredAnchor.getAttribute('href')).toBe(poweredByUrl);
 
-    // Custom footer HTML rendered raw.
+    // Custom footer HTML rendered as-is.
     await expect(
       footer.locator(`.lfp-footer-custom [data-test-marker="${stamp}"]`)
     ).toBeVisible();
     await expect(footer.locator('.lfp-footer-custom')).toContainText(
       `Custom footer note ${stamp}`
     );
+    // Markdown works next to the HTML.
+    await expect(footer.locator('.lfp-footer-custom strong')).toHaveText(`Bold ${stamp}`);
 
     expect(errors.serverErrors).toEqual([]);
   });

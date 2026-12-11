@@ -27,3 +27,7 @@ test-plugin/
 # YOURLS-test-suite-for-plugins (cloned by install-test-suite.sh)
 test-suite/
 YOURLS/
+
+# Local test runs
+tests/bun.lock
+tests/.phpunit.result.cache

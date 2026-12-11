@@ -1,4 +1,9 @@
-/* Link Front Page — public stylesheet */
+/* Link Front Page — public stylesheet (v3)
+ *
+ * Every visual setting from the admin arrives as a --lfp-* custom property in
+ * an inline <style> block, so this file only consumes variables. Class names
+ * are stable across versions: custom CSS written for v2 keeps working.
+ */
 
 :root {
     --lfp-bg: #0f172a;
@@ -21,14 +26,28 @@
     --lfp-logo: 96px;
     --lfp-logo-radius: 999px;
     --lfp-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --lfp-heading-font: var(--lfp-font);
     --lfp-title-size: 1.75rem;
     --lfp-subtitle-size: 1rem;
     --lfp-cat-title-size: 1.15rem;
     --lfp-link-title-size: 1rem;
     --lfp-body-size: 0.95rem;
+    --lfp-list-cols-m: 1;
+    --lfp-list-cols-t: 1;
+    --lfp-list-cols-d: 1;
+
+    /* Derived tokens */
+    --lfp-line: color-mix(in srgb, var(--lfp-fg) 9%, transparent);
+    --lfp-line-strong: color-mix(in srgb, var(--lfp-fg) 16%, transparent);
+    --lfp-panel: color-mix(in srgb, var(--lfp-card) 62%, transparent);
+    --lfp-ring: 0 0 0 3px color-mix(in srgb, var(--lfp-accent) 55%, transparent);
+    --lfp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --lfp-speed: 180ms;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -43,14 +62,18 @@ body {
     background-color: var(--lfp-bg);
     color: var(--lfp-fg);
     min-height: 100vh;
+    min-height: 100dvh;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
 
-/* Background image is rendered through fixed pseudo-elements so the
-   blur/brightness/saturation filters only apply to the picture, not the
-   text content above it. The overlay sits on top with rgba alpha. */
+img {
+    max-width: 100%;
+}
+
+/* Background image on fixed pseudo-elements, so blur / brightness /
+   saturation only touch the picture and the overlay sits on top. */
 body.has-lfp-bg::before,
 body.has-lfp-bg::after {
     content: '';
@@ -61,11 +84,11 @@ body.has-lfp-bg::after {
 }
 
 body.has-lfp-bg::before {
-    background-image:    var(--lfp-bg-image);
-    background-size:     var(--lfp-bg-size, cover);
-    background-repeat:   var(--lfp-bg-repeat, no-repeat);
+    background-image: var(--lfp-bg-image);
+    background-size: var(--lfp-bg-size, cover);
+    background-repeat: var(--lfp-bg-repeat, no-repeat);
     background-position: var(--lfp-bg-position, center);
-    filter: blur(var(--lfp-bg-blur, 0px)) var(--lfp-bg-filter, none);
+    filter: var(--lfp-bg-filter, none);
     z-index: -2;
 }
 
@@ -74,21 +97,36 @@ body.has-lfp-bg::after {
     opacity: var(--lfp-bg-overlay-alpha, 0);
 }
 
+/* Titles use the title font (the body font unless another one is chosen). */
+.lfp-title,
+.lfp-category-title,
+.lfp-link-title,
+.lfp-404-title,
+.lfp-about-text :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--lfp-heading-font);
+}
+
+/* ----------------------------------- Page + header */
+
 .lfp-page {
     max-width: var(--lfp-page-max);
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0 auto;
     padding: var(--lfp-pad-top) var(--lfp-pad-x) var(--lfp-pad-bot);
+    padding-left: max(var(--lfp-pad-x), env(safe-area-inset-left));
+    padding-right: max(var(--lfp-pad-x), env(safe-area-inset-right));
     display: flex;
     flex-direction: column;
     gap: 28px;
 }
 
 .lfp-header {
-    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    text-align: center;
 }
 
 .lfp-logo {
@@ -96,43 +134,66 @@ body.has-lfp-bg::after {
     height: var(--lfp-logo);
     border-radius: var(--lfp-logo-radius);
     object-fit: var(--lfp-logo-fit, cover);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 
 .lfp-title {
     margin: 0;
     font-size: var(--lfp-title-size);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
 }
 
 .lfp-subtitle {
     margin: 0;
+    max-width: 42ch;
     color: var(--lfp-muted);
     font-size: var(--lfp-subtitle-size);
-    max-width: 36ch;
+    text-wrap: pretty;
 }
 
-.lfp-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--lfp-card-gap);
+.lfp-subtitle > :first-child,
+.lfp-about-text > :first-child,
+.lfp-category-desc > :first-child,
+.lfp-contact-info dd > :first-child,
+.lfp-footer-custom > :first-child {
+    margin-top: 0;
 }
 
-/* ----------------------------------- About section */
+.lfp-subtitle > :last-child,
+.lfp-about-text > :last-child,
+.lfp-category-desc > :last-child,
+.lfp-contact-info dd > :last-child,
+.lfp-footer-custom > :last-child {
+    margin-bottom: 0;
+}
+
+a {
+    color: inherit;
+}
+
+/* ----------------------------------- Shared surfaces */
+
+.lfp-about,
+.lfp-category {
+    background: var(--lfp-panel);
+    border: 1px solid var(--lfp-line);
+    border-radius: calc(var(--lfp-radius) + 4px);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+/* ----------------------------------- About */
 
 .lfp-about {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 14px;
+    padding: 24px 22px;
     text-align: center;
-    padding: 22px;
-    background: color-mix(in srgb, var(--lfp-card) 60%, transparent);
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 8%, transparent);
-    border-radius: calc(var(--lfp-radius) + 4px);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 
 .lfp-about-photo {
@@ -140,26 +201,13 @@ body.has-lfp-bg::after {
     height: var(--lfp-photo);
     border-radius: var(--lfp-photo-radius);
     object-fit: var(--lfp-photo-fit, cover);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
 .lfp-about-text {
-    margin: 0;
-    color: var(--lfp-fg);
-    font-size: 0.95rem;
-    line-height: 1.5;
-    max-width: 50ch;
-    white-space: pre-line;
-}
-
-.lfp-socials {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
+    max-width: 52ch;
+    font-size: var(--lfp-body-size);
+    text-wrap: pretty;
 }
 
 .lfp-contact-info-wrap {
@@ -167,8 +215,7 @@ body.has-lfp-bg::after {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 16px;
-    margin-top: 6px;
+    gap: 12px;
 }
 
 .lfp-contact-info {
@@ -176,33 +223,31 @@ body.has-lfp-bg::after {
     min-width: 0;
     margin: 0;
     padding: 14px 16px;
-    background: color-mix(in srgb, var(--lfp-card) 60%, transparent);
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 8%, transparent);
-    border-radius: var(--lfp-radius);
-    text-align: left;
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 4px 12px;
+    gap: 6px 14px;
+    background: var(--lfp-panel);
+    border: 1px solid var(--lfp-line);
+    border-radius: var(--lfp-radius);
     font-size: 0.9rem;
+    text-align: left;
 }
 
 .lfp-contact-info dt {
-    color: var(--lfp-muted);
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
     align-self: center;
+    color: var(--lfp-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 .lfp-contact-info dd {
     margin: 0;
-    color: var(--lfp-fg);
     overflow-wrap: anywhere;
 }
 
 .lfp-contact-info dd a {
-    color: inherit;
     text-decoration: none;
     border-bottom: 1px dotted color-mix(in srgb, var(--lfp-accent) 60%, transparent);
 }
@@ -213,7 +258,6 @@ body.has-lfp-bg::after {
 
 .lfp-contact-info .lfp-contact-name {
     font-weight: 600;
-    color: var(--lfp-fg);
 }
 
 .lfp-contact-buttons {
@@ -221,109 +265,151 @@ body.has-lfp-bg::after {
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin-top: 4px;
 }
 
 .lfp-contact-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 16px;
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid var(--lfp-line-strong);
     border-radius: 999px;
     background: var(--lfp-card);
-    color: var(--lfp-fg);
+    font-size: 0.9rem;
+    font-weight: 600;
     text-decoration: none;
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 10%, transparent);
-    font-size: 0.88rem;
-    font-weight: 500;
-    transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    transition: background var(--lfp-speed) var(--lfp-ease), border-color var(--lfp-speed) var(--lfp-ease), transform var(--lfp-speed) var(--lfp-ease);
 }
 
-.lfp-contact-btn:hover,
-.lfp-contact-btn:focus-visible {
+.lfp-contact-btn:hover {
     background: var(--lfp-card-hover);
     border-color: var(--lfp-accent);
     transform: translateY(-1px);
-    outline: none;
 }
 
-.lfp-contact-btn svg {
-    flex: 0 0 auto;
+.lfp-socials {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
 }
 
 .lfp-social-btn {
     --lfp-social-color: var(--lfp-fg);
+    width: 44px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    border: 1px solid var(--lfp-line);
     border-radius: 999px;
     background: var(--lfp-card);
-    color: var(--lfp-fg);
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 6%, transparent);
     text-decoration: none;
-    transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    transition: background var(--lfp-speed) var(--lfp-ease), color var(--lfp-speed) var(--lfp-ease), transform var(--lfp-speed) var(--lfp-ease);
 }
 
 .lfp-social-btn svg {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
     fill: currentColor;
 }
 
-.lfp-social-btn:hover,
-.lfp-social-btn:focus-visible {
+.lfp-social-btn:hover {
     background: var(--lfp-social-color);
     color: #fff;
     transform: translateY(-2px);
-    outline: none;
 }
 
-.lfp-social-btn:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lfp-social-color) 50%, transparent);
+/* ----------------------------------- List grid
+   Top-level items (groups and loose links) flow into 1–4 columns per screen
+   size. A group marked "full width" spans the whole row. */
+
+.lfp-list {
+    display: grid;
+    grid-template-columns: repeat(var(--lfp-list-cols-m), minmax(0, 1fr));
+    align-items: start;
+    gap: var(--lfp-card-gap);
+}
+
+.lfp-list > .lfp-category {
+    align-self: stretch;
+}
+
+.lfp-list > .is-wide,
+.lfp-list > .lfp-empty {
+    grid-column: 1 / -1;
+}
+
+.lfp-category-links {
+    display: grid;
+    grid-template-columns: repeat(var(--lfp-cols-m, 1), minmax(0, 1fr));
+    gap: calc(var(--lfp-card-gap) * 0.72);
+}
+
+@media (min-width: 640px) {
+    .lfp-list {
+        grid-template-columns: repeat(var(--lfp-list-cols-t), minmax(0, 1fr));
+    }
+    .lfp-category-links {
+        grid-template-columns: repeat(var(--lfp-cols-t, 1), minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .lfp-list {
+        grid-template-columns: repeat(var(--lfp-list-cols-d), minmax(0, 1fr));
+    }
+    .lfp-category-links {
+        grid-template-columns: repeat(var(--lfp-cols-d, 1), minmax(0, 1fr));
+    }
 }
 
 /* ----------------------------------- Link card */
 
 .lfp-link {
+    min-height: 44px;
     display: flex;
     align-items: center;
     gap: 14px;
     padding: var(--lfp-card-py) var(--lfp-card-px);
+    border: 1px solid var(--lfp-line);
+    border-radius: var(--lfp-radius);
     background: var(--lfp-card);
     color: inherit;
-    border-radius: var(--lfp-radius);
     text-decoration: none;
-    transition: background 160ms ease, transform 160ms ease;
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 6%, transparent);
+    transition: background var(--lfp-speed) var(--lfp-ease), border-color var(--lfp-speed) var(--lfp-ease), transform var(--lfp-speed) var(--lfp-ease), box-shadow var(--lfp-speed) var(--lfp-ease);
 }
 
-.lfp-link:hover,
-.lfp-link:focus-visible {
+.lfp-link:hover {
     background: var(--lfp-card-hover);
+    border-color: var(--lfp-line-strong);
     transform: translateY(-1px);
-    outline: none;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
 }
 
-.lfp-link:focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lfp-accent) 50%, transparent);
+.lfp-link:active {
+    transform: translateY(0);
+    box-shadow: none;
 }
 
 .lfp-link-image {
     flex: 0 0 auto;
     width: var(--lfp-icon);
     height: var(--lfp-icon);
-    border-radius: calc(var(--lfp-radius) * 0.6);
     overflow: hidden;
+    border-radius: calc(var(--lfp-radius) * 0.6);
     background: color-mix(in srgb, var(--lfp-fg) 8%, transparent);
 }
 
 .lfp-link-image img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
     display: block;
+    object-fit: cover;
 }
 
 .lfp-link-text {
@@ -335,51 +421,51 @@ body.has-lfp-bg::after {
 }
 
 .lfp-link-title {
-    font-weight: 600;
-    font-size: var(--lfp-link-title-size);
     overflow: hidden;
+    font-size: var(--lfp-link-title-size);
+    font-weight: 600;
+    line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .lfp-link-desc {
     margin: 0;
-    color: var(--lfp-muted);
-    font-size: var(--lfp-body-size);
     overflow: hidden;
     display: -webkit-box;
+    -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
-    -webkit-box-orient: vertical;
+    color: var(--lfp-muted);
+    font-size: var(--lfp-body-size);
+    line-height: 1.4;
 }
 
 .lfp-link-arrow {
+    flex: 0 0 auto;
     color: var(--lfp-muted);
     font-size: 1.1rem;
-    flex: 0 0 auto;
-    transition: color 160ms ease, transform 160ms ease;
+    transition: color var(--lfp-speed) var(--lfp-ease), transform var(--lfp-speed) var(--lfp-ease);
 }
 
 .lfp-link:hover .lfp-link-arrow,
 .lfp-link:focus-visible .lfp-link-arrow {
     color: var(--lfp-accent);
-    transform: translateX(2px);
+    transform: translateX(3px);
 }
 
-/* ----------------------------------- Category box */
+/* ----------------------------------- Group box */
 
 .lfp-category {
-    background: color-mix(in srgb, var(--lfp-card) 60%, transparent);
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 8%, transparent);
-    border-radius: calc(var(--lfp-radius) + 4px);
+    min-width: 0;
     padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 
+/* Banner image above the title. Without a size it keeps the 16:6 ratio;
+   with a size, that size is the banner height. */
 .lfp-category-image {
     width: 100%;
     aspect-ratio: 16 / 6;
@@ -388,24 +474,53 @@ body.has-lfp-bg::after {
     background: color-mix(in srgb, var(--lfp-fg) 6%, transparent);
 }
 
+.lfp-category.has-image-size .lfp-category-image {
+    aspect-ratio: auto;
+    height: var(--lfp-cat-img-size);
+}
+
 .lfp-category-image img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
     display: block;
+    object-fit: var(--lfp-cat-img-fit, cover);
 }
 
 .lfp-category-head {
     display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.lfp-category-heading {
+    min-width: 0;
+    display: flex;
     flex-direction: column;
     gap: 4px;
+}
+
+/* Icon next to the title. */
+.lfp-category-icon {
+    flex: 0 0 auto;
+    width: var(--lfp-cat-img-size, 40px);
+    height: var(--lfp-cat-img-size, 40px);
+    overflow: hidden;
+    border-radius: calc(var(--lfp-radius) * 0.5);
+}
+
+.lfp-category-icon img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: var(--lfp-cat-img-fit, cover);
 }
 
 .lfp-category-title {
     margin: 0;
     font-size: var(--lfp-cat-title-size);
     font-weight: 700;
-    letter-spacing: -0.005em;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
 }
 
 .lfp-category-desc {
@@ -414,13 +529,7 @@ body.has-lfp-bg::after {
     font-size: var(--lfp-body-size);
 }
 
-.lfp-category-links {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-/* ----------------------------------- Instagram grid */
+/* ----------------------------------- Image grid */
 
 .lfp-imgrid-wrap {
     display: flex;
@@ -430,64 +539,34 @@ body.has-lfp-bg::after {
 }
 
 .lfp-imgrid {
+    width: 100%;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    width: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--lfp-radius) * 0.5);
+}
+
+.lfp-imgrid-tile {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--lfp-card);
+    color: #fff;
+    text-decoration: none;
 }
 
 .lfp-imgrid-tile.is-hidden {
     display: none;
 }
 
-.lfp-imgrid-more {
-    appearance: none;
-    background: var(--lfp-card);
-    color: var(--lfp-fg);
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 12%, transparent);
-    padding: 10px 18px;
-    border-radius: 999px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
-}
-
-.lfp-imgrid-more:hover,
-.lfp-imgrid-more:focus-visible {
-    background: var(--lfp-card-hover);
-    border-color: var(--lfp-accent);
-    transform: translateY(-1px);
-    outline: none;
-}
-
-.lfp-imgrid-more-count {
-    color: var(--lfp-muted);
-    font-weight: 500;
-}
-
-.lfp-imgrid-tile {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    background: var(--lfp-card);
-    text-decoration: none;
-    color: #fff;
-    display: block;
-}
-
 .lfp-imgrid-tile img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
     display: block;
-    transition: transform 240ms ease, filter 240ms ease;
+    object-fit: cover;
+    transition: transform 260ms var(--lfp-ease), filter 260ms var(--lfp-ease);
 }
 
 .lfp-imgrid-tile:hover img,
@@ -500,18 +579,18 @@ body.has-lfp-bg::after {
     position: absolute;
     inset: auto 0 0 0;
     padding: 8px 10px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+    color: #fff;
     font-size: 0.8rem;
     font-weight: 600;
-    color: #fff;
-    background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0));
-    pointer-events: none;
     text-align: left;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
 }
 
 .lfp-imgrid-show-hover .lfp-imgrid-overlay {
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 200ms var(--lfp-ease);
 }
 
 .lfp-imgrid-show-hover:hover .lfp-imgrid-overlay,
@@ -519,55 +598,70 @@ body.has-lfp-bg::after {
     opacity: 1;
 }
 
-@media (max-width: 480px) {
-    .lfp-imgrid {
-        gap: 2px;
-    }
+.lfp-imgrid-more {
+    appearance: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: 1px solid var(--lfp-line-strong);
+    border-radius: 999px;
+    background: var(--lfp-card);
+    color: var(--lfp-fg);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--lfp-speed) var(--lfp-ease), border-color var(--lfp-speed) var(--lfp-ease);
 }
 
-/* ----------------------------------- Empty / footer */
+.lfp-imgrid-more:hover {
+    background: var(--lfp-card-hover);
+    border-color: var(--lfp-accent);
+}
+
+.lfp-imgrid-more-count {
+    color: var(--lfp-muted);
+    font-weight: 500;
+}
+
+/* ----------------------------------- Empty state + footer */
 
 .lfp-empty {
-    text-align: center;
     padding: 48px 16px;
-    color: var(--lfp-muted);
-    background: var(--lfp-card);
+    border: 1px dashed var(--lfp-line-strong);
     border-radius: var(--lfp-radius);
+    color: var(--lfp-muted);
+    text-align: center;
+}
+
+.lfp-empty p {
+    margin: 0;
 }
 
 .lfp-empty-hint {
+    margin-top: 8px !important;
     font-size: 0.85rem;
-    margin-top: 8px;
 }
 
 .lfp-footer {
     margin-top: auto;
-    text-align: center;
-    color: var(--lfp-muted);
-    font-size: 0.85rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: 6px;
+    color: var(--lfp-muted);
+    font-size: 0.85rem;
+    text-align: center;
 }
 
 .lfp-footer-line {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    flex-wrap: wrap;
-}
-
-.lfp-footer-custom {
-    color: var(--lfp-muted);
-}
-
-.lfp-footer-custom a {
-    color: inherit;
 }
 
 .lfp-footer a {
-    color: inherit;
     text-decoration: none;
     border-bottom: 1px dotted color-mix(in srgb, var(--lfp-fg) 30%, transparent);
 }
@@ -576,32 +670,82 @@ body.has-lfp-bg::after {
     color: var(--lfp-fg);
 }
 
-/* ----------------------------------- 404 / Not found */
+/* ----------------------------------- Focus (keyboard only) */
+
+.lfp-link:focus-visible,
+.lfp-contact-btn:focus-visible,
+.lfp-social-btn:focus-visible,
+.lfp-imgrid-tile:focus-visible,
+.lfp-imgrid-more:focus-visible,
+.lfp-404-btn:focus-visible,
+.lfp-page a:focus-visible {
+    outline: none;
+    box-shadow: var(--lfp-ring);
+}
+
+/* ----------------------------------- 404 */
 
 .lfp-404-page {
-    min-height: 100vh;
     justify-content: center;
 }
 
+.lfp-lock-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.lfp-lock-input {
+    width: 100%;
+    max-width: 320px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font: inherit;
+    color: var(--lfp-fg);
+    background: var(--lfp-bg);
+    border: 1px solid var(--lfp-line-strong);
+    border-radius: var(--lfp-radius);
+}
+
+.lfp-lock-input:focus-visible {
+    outline: none;
+    box-shadow: var(--lfp-ring);
+}
+
+.lfp-lock-error {
+    margin: 0;
+    color: #f87171;
+    font-weight: 600;
+}
+
+.lfp-lock .lfp-404-btn {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 .lfp-404 {
-    text-align: center;
-    background: var(--lfp-card);
-    border: 1px solid color-mix(in srgb, var(--lfp-fg) 8%, transparent);
-    border-radius: calc(var(--lfp-radius) + 4px);
-    padding: 36px 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 14px;
+    padding: 36px 28px;
+    background: var(--lfp-card);
+    border: 1px solid var(--lfp-line);
+    border-radius: calc(var(--lfp-radius) + 4px);
+    text-align: center;
 }
 
 .lfp-404-code {
+    color: var(--lfp-accent);
     font-size: 4rem;
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.04em;
-    color: var(--lfp-accent);
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
 .lfp-404-title {
@@ -611,13 +755,17 @@ body.has-lfp-bg::after {
 }
 
 .lfp-404-message {
+    max-width: 38ch;
     color: var(--lfp-muted);
-    line-height: 1.5;
-    max-width: 36ch;
 }
 
-.lfp-404-message p:first-child { margin-top: 0; }
-.lfp-404-message p:last-child  { margin-bottom: 0; }
+.lfp-404-message p:first-child {
+    margin-top: 0;
+}
+
+.lfp-404-message p:last-child {
+    margin-bottom: 0;
+}
 
 .lfp-404-keyword {
     margin: 0;
@@ -626,48 +774,58 @@ body.has-lfp-bg::after {
 }
 
 .lfp-404-keyword code {
-    background: color-mix(in srgb, var(--lfp-fg) 8%, transparent);
     padding: 4px 8px;
     border-radius: 4px;
-    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    background: color-mix(in srgb, var(--lfp-fg) 8%, transparent);
     color: var(--lfp-fg);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 .lfp-404-btn {
     margin-top: 6px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 12px 22px;
+    border-radius: var(--lfp-radius);
     background: var(--lfp-accent);
     color: #fff;
-    border-radius: var(--lfp-radius);
-    text-decoration: none;
     font-weight: 600;
-    transition: background 160ms ease, transform 160ms ease;
+    text-decoration: none;
+    transition: background var(--lfp-speed) var(--lfp-ease), transform var(--lfp-speed) var(--lfp-ease);
 }
 
-.lfp-404-btn:hover,
-.lfp-404-btn:focus-visible {
+.lfp-404-btn:hover {
     background: color-mix(in srgb, var(--lfp-accent) 88%, black);
     transform: translateY(-1px);
-    outline: none;
 }
 
-/* ----------------------------------- Mobile */
+/* ----------------------------------- Small screens + motion */
 
 @media (max-width: 480px) {
     .lfp-page {
-        padding: 32px 16px 60px;
+        padding-top: min(var(--lfp-pad-top), 36px);
     }
-    .lfp-title {
-        font-size: 1.5rem;
+    .lfp-imgrid {
+        gap: 2px;
+    }
+    .lfp-category {
+        padding: 14px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lfp-link,
-    .lfp-link-arrow {
-        transition: none;
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+    .lfp-link:hover,
+    .lfp-contact-btn:hover,
+    .lfp-social-btn:hover,
+    .lfp-404-btn:hover {
+        transform: none;
     }
 }

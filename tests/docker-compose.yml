@@ -21,6 +21,8 @@ services:
     # gives us a stable, deterministic environment.
     build:
       context: ./yourls-image
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.4}
     restart: unless-stopped
     depends_on:
       db:

@@ -29,6 +29,10 @@ jobs:
             phpunit: '10'
           - php: '8.4'
             phpunit: '11'
+          - php: '8.5'
+            phpunit: '11'
+          - php: '8.6'
+            phpunit: '11'
 
     services:
       mariadb:

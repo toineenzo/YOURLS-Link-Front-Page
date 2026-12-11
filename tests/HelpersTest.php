@@ -9,9 +9,7 @@ declare(strict_types=1);
 
 class HelpersTest extends PHPUnit\Framework\TestCase
 {
-    /**
-     * @dataProvider provideUnwrapCases
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideUnwrapCases')]
     public function test_unwrap_action_arg(mixed $input, string $expected): void
     {
         $this->assertSame($expected, lfp_unwrap_action_arg($input));
@@ -29,9 +27,7 @@ class HelpersTest extends PHPUnit\Framework\TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideRootRequestCases
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideRootRequestCases')]
     public function test_is_root_request(string $request, bool $expected): void
     {
         $this->assertSame($expected, lfp_is_root_request($request));
@@ -47,9 +43,7 @@ class HelpersTest extends PHPUnit\Framework\TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideColorCases
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideColorCases')]
     public function test_sanitize_color(string $input, string $expected): void
     {
         $this->assertSame($expected, lfp_sanitize_color($input));
@@ -72,9 +66,7 @@ class HelpersTest extends PHPUnit\Framework\TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideSizeCases
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('provideSizeCases')]
     public function test_sanitize_size(string $input, string $default, string $expected): void
     {
         $this->assertSame($expected, lfp_sanitize_size($input, $default));
@@ -126,6 +118,46 @@ class HelpersTest extends PHPUnit\Framework\TestCase
         $this->assertSame($a1, $a2, 'Same keyword must produce the same signature.');
         $this->assertNotSame($a1, $b, 'Different keywords must produce different signatures.');
         $this->assertSame(16, strlen($a1), 'Signature is the truncated 16-char form.');
+    }
+
+    public function test_parse_google_fonts_reads_the_metadata_list(): void
+    {
+        // Google prefixes the JSON with an anti-XSSI line.
+        $body = ")]}'\n" . json_encode(['familyMetadataList' => [
+            ['family' => 'Bricolage Grotesque', 'category' => 'Sans Serif'],
+            ['family' => '', 'category' => 'Serif'],
+            ['category' => 'Display'],
+        ]]);
+        $this->assertSame([['family' => 'Bricolage Grotesque', 'category' => 'sans-serif']], lfp_parse_google_fonts($body));
+        $this->assertSame([], lfp_parse_google_fonts('<html>error</html>'));
+    }
+
+    public function test_background_filter_is_none_when_neutral(): void
+    {
+        $neutral = ['background_blur' => '0px', 'background_brightness' => 100, 'background_saturation' => 100];
+        $this->assertSame('none', lfp_background_filter($neutral));
+        $this->assertSame('none', lfp_background_filter(['background_blur' => ''] + $neutral));
+        $this->assertSame('blur(4px) brightness(80%)', lfp_background_filter(['background_blur' => '4px', 'background_brightness' => 80] + $neutral));
+        $this->assertSame('saturate(120%)', lfp_background_filter(['background_saturation' => '120'] + $neutral));
+    }
+
+    public function test_font_css_per_source(): void
+    {
+        $a = lfp_default_appearance();
+        $this->assertSame(['', 'sans-serif'], lfp_font_css($a, 'heading_font_', 'X', 'sans-serif'), "'same' adds nothing");
+
+        $a['heading_font_source'] = 'google';
+        $a['heading_font_google'] = 'Bricolage Grotesque';
+        [$tags, $stack] = lfp_font_css($a, 'heading_font_', 'X', 'sans-serif');
+        $this->assertStringContainsString('family=Bricolage+Grotesque:wght@600;700', $tags);
+        $this->assertSame('"Bricolage Grotesque", sans-serif', $stack);
+
+        $a['font_source']        = 'custom';
+        $a['font_custom_url']    = 'https://example.com/f.woff2';
+        $a['font_custom_format'] = 'woff2';
+        [$tags, $stack] = lfp_font_css($a, 'font_', 'LFPCustom', 'serif');
+        $this->assertStringContainsString('font-family:"LFPCustom"', $tags);
+        $this->assertSame('"LFPCustom", serif', $stack);
     }
 
     public function test_sanitize_id_strips_unsafe_chars(): void

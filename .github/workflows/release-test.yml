@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   e2e:
-    name: Playwright E2E (${{ matrix.sleeky && 'with' || 'without' }} Sleeky)
+    name: Playwright E2E (PHP ${{ matrix.php }}, ${{ matrix.sleeky && 'with' || 'without' }} Sleeky)
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -27,6 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         sleeky: [false, true]
+        php: ['8.4', '8.6']
 
     steps:
       - name: Checkout repository
@@ -59,6 +60,7 @@ jobs:
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='tests/' \
+            --exclude='docs/' \
             --exclude='node_modules/' \
             --exclude='dist/' \
             --exclude='staging-prod/' \
@@ -105,7 +107,8 @@ jobs:
         working-directory: tests
         env:
           PLUGIN_PATH: ${{ github.workspace }}/test-plugin/Link-Front-Page
-        run: docker compose up -d
+          PHP_VERSION: ${{ matrix.php }}
+        run: docker compose up -d --build
 
       - name: Install Sleeky-backend in YOURLS container
         if: matrix.sleeky
@@ -162,7 +165,7 @@ jobs:
         run: npx playwright test
 
       - name: Upload built zips
-        if: ${{ always() && !matrix.sleeky }}
+        if: ${{ always() && !matrix.sleeky && matrix.php == '8.4' }}
         uses: actions/upload-artifact@v7
         with:
           name: release-zips
@@ -173,7 +176,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-sleeky-${{ matrix.sleeky }}
+          name: playwright-report-php${{ matrix.php }}-sleeky-${{ matrix.sleeky }}
           path: tests/playwright-report/
           retention-days: 14
 
@@ -181,7 +184,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-test-results-sleeky-${{ matrix.sleeky }}
+          name: playwright-test-results-php${{ matrix.php }}-sleeky-${{ matrix.sleeky }}
           path: tests/test-results/
           retention-days: 14
 
@@ -196,9 +199,9 @@ jobs:
         run: docker compose down -v
 
       - name: Attach zips to GitHub release
-        # Only the no-Sleeky run uploads — both runs build the same zips, so
+        # Only one matrix job uploads — they all build the same zips, so
         # double-upload would just race on the API.
-        if: ${{ github.event_name == 'release' && success() && !matrix.sleeky }}
+        if: ${{ github.event_name == 'release' && success() && !matrix.sleeky && matrix.php == '8.4' }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}

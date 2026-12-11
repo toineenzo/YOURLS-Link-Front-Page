@@ -1,116 +1,125 @@
 # Link Front Page
 
-> A personal landing page for your YOURLS install — Linktree-style links, an image grid, an About-me block, and a full design panel. All from one settings screen, no theme files to edit.
+> Turn your YOURLS install into a Linktree-style landing page — or several. Links and groups, an image grid, an About-me block, contact cards and a full design panel, all managed from the YOURLS admin. No theme files to edit.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/toineenzo/YOURLS-Link-Front-Page?display_name=tag)](https://github.com/toineenzo/YOURLS-Link-Front-Page/releases)
 [![Listed in Awesome YOURLS!](https://img.shields.io/badge/Awesome-YOURLS-C5A3BE)](https://github.com/YOURLS/awesome)
 
-🌐 **Live demo**: <https://toine.click>
+🌐 **Live example**: <https://toine.click>
 
 <p align="center">
-  <!-- TODO: drop the homepage hero screenshot in docs/screenshots/hero.png -->
-  <img src="docs/screenshots/hero.png" alt="Link Front Page — public landing page" width="720">
+  <img src="docs/screenshots/front-desktop.jpg" alt="A link page with a background image, profile card, contact details and a group of social links in three columns" width="720">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/front-mobile.jpg" alt="The same page on a phone" width="260">
+  &nbsp;
+  <img src="docs/screenshots/demo-desktop.png" alt="A plain dark page with a call-to-action link and two groups of links in columns" width="440">
 </p>
 
 ---
 
-## What you can do with it
+## Features
 
-### 🔗 A Linktree-style link list
+- **Links and groups.** Point a link at a YOURLS shortlink (click stats keep working) or any URL. Nest links in groups, drag them around, hide, duplicate or move them to another page.
+- **Columns.** Lay out the page in 1–4 columns and give every group its own column count per screen size (mobile, tablet, desktop).
+- **Multiple pages.** The main page lives at `/`, extra pages at their own path (`/team`, `/events`, …), each with its own content and design.
+- **Password-protected pages.** Visitors enter the password once; their device remembers it for 30 days.
+- **Image grid.** An Instagram-style gallery with bulk upload, title overlays and click-through links.
+- **About me and contact cards.** Profile photo, bio, 37 social icons, and personal or business contact details with a one-click vCard download.
+- **Design panel.** Colours, background image with blur, spacing, a font for titles and one for body text (system stack, the full Google Fonts catalogue or your own upload), plus Custom CSS.
+- **Markdown and HTML** in every multi-line text box.
+- **Search engines and sharing.** Per-page browser tab title, tab icon, meta title and description.
+- **Friendlier 404.** Send unknown shortlinks to your page, to another URL, or show a styled error page.
+- **Quick add.** A **+** button on every row of the YOURLS link table adds that shortlink to your page.
 
-Add as many links as you want, group them into category boxes, drag them around to reorder. Each entry has its own image, title, description, and a click-through that either points at a YOURLS shortlink (so click stats keep working) or any URL you type in.
+---
 
-<p align="center">
-  <!-- TODO: docs/screenshots/links-tab.png -->
-  <img src="docs/screenshots/links-tab.png" alt="Links tab in the admin" width="720">
-</p>
+## The admin
 
-### 🖼️ An image grid
+Everything lives under *Manage Plugins → Link Front Page*. Pick the page to edit at the top, or create a new one.
 
-Three-column gallery for "link in bio" content — Instagram-style. Bulk-upload a folder of images, give each tile a title overlay (always shown / on hover / hidden), and have it click through to a URL or a YOURLS shortlink.
+### Links
 
-<p align="center">
-  <!-- TODO: docs/screenshots/image-grid.png -->
-  <img src="docs/screenshots/image-grid.png" alt="Image grid on the public page" width="720">
-</p>
-
-### 👋 An About-me block
-
-Profile photo, short bio, and a row of icon-only buttons for 37 social platforms (X, Instagram, GitHub, Mastodon, Bluesky, Threads, Patreon, Ko-fi, …). You can also surface a Personal and a Business contact card with one-click vCard download for visitors.
-
-<p align="center">
-  <!-- TODO: docs/screenshots/about-me.png -->
-  <img src="docs/screenshots/about-me.png" alt="About-me block + social icons" width="720">
-</p>
-
-### 🎨 A full design panel
-
-Pick colours, fonts, background images and spacings until it looks right. Typography supports a system stack, 85+ Google Fonts (with live preview), or your own font upload. Spacings accept any CSS unit (`px`, `em`, `rem`, `clamp()`, `calc()`, …). There's a Custom CSS escape hatch for anything the panel doesn't cover.
+Build the list with shortlinks, custom URLs and groups. Drag the handle (or use the arrows) to reorder, drop links into a group to nest them, and collapse groups to keep a long list manageable. Click a row to edit it.
 
 <p align="center">
-  <!-- TODO: docs/screenshots/appearance-tab.png -->
-  <img src="docs/screenshots/appearance-tab.png" alt="Appearance tab" width="720">
+  <img src="docs/screenshots/admin-links.png" alt="The Links tab with a link, a Social media group with six links and a Work group with four links" width="720">
 </p>
 
-### ➕ Quick-add from the link table
-
-Every row of YOURLS' admin link table grows a small **+** button next to *Stats / Share / Edit / Delete*. One click adds that shortlink to the bottom of your homepage list, with the destination's favicon as the default image.
+Each group has its own layout: the icon above the title or next to it, its size and fit, and the number of columns per screen size.
 
 <p align="center">
-  <!-- TODO: docs/screenshots/quick-add.png -->
-  <img src="docs/screenshots/quick-add.png" alt="Quick-add button on the link table" width="720">
+  <img src="docs/screenshots/admin-group-editor.png" alt="The group editor with title, description, icon and column settings" width="560">
 </p>
 
-### 🚦 A friendlier 404 page
+### Design
 
-Decide what happens when someone visits a shortlink that doesn't exist: keep YOURLS' default redirect, send them to your landing page, redirect to any URL or shortlink, or render a styled error page with your own message + button.
+Pick one font for titles and one for body text. The preview shows every text size in the chosen font as you change it.
+
+<p align="center">
+  <img src="docs/screenshots/admin-typography.png" alt="The Typography settings with a Google font for titles and a live preview" width="720">
+</p>
+
+Need more than the panel offers? Custom CSS is there, and [CSS.md](CSS.md) lists the classes and CSS variables you can target.
+
+### Page
+
+Per page: its path, the browser tab title and icon, the title and description shown in Google and link previews, an optional password, and whether links open in a new tab.
+
+<p align="center">
+  <img src="docs/screenshots/admin-page.png" alt="The Page tab with the browser tab, password and search engine settings" width="720">
+</p>
+
+### All tabs
+
+| Tab | What you do here |
+| --- | --- |
+| **Links** | Links and groups. |
+| **Image grid** | The image gallery: bulk upload, per-tile editor, "Show more". |
+| **Profile** | Page title, tagline, logo, About me, social buttons, contact cards, footer. |
+| **Design** | Columns, colours, background, spacing, typography, Custom CSS. |
+| **Page** | Path, browser tab, password, search engines and sharing. Delete a page. |
+| **Global** | Plugin on/off, login path, 404 behaviour. Applies to the whole site. |
+
+Changes are saved with **Save changes** in the bar at the bottom; it tells you when something is still unsaved.
 
 ---
 
 ## Installation
 
-1. Download `YOURLS-Link-Front-Page-vX.Y.Z.zip` from the [Releases page](https://github.com/toineenzo/YOURLS-Link-Front-Page/releases) and unzip into your `user/plugins/` folder. The final path should be `user/plugins/Link-Front-Page/`.
-2. Open the YOURLS admin → *Manage Plugins* → click **Activate** on *Link Front Page*.
-3. A new sub-page appears under *Manage Plugins → Link Front Page*. Open it and start adding things.
+1. Download `YOURLS-Link-Front-Page-vX.Y.Z.zip` from the [Releases page](https://github.com/toineenzo/YOURLS-Link-Front-Page/releases) and unzip it into `user/plugins/`. The result should be `user/plugins/Link-Front-Page/`.
+2. In the YOURLS admin, open *Manage Plugins* and **Activate** *Link Front Page*.
+3. Open *Manage Plugins → Link Front Page* and start adding links.
 
-…or via git:
+Or with git:
 
 ```bash
 cd /path/to/yourls/user/plugins
 git clone https://github.com/toineenzo/YOURLS-Link-Front-Page.git Link-Front-Page
 ```
 
-> **Heads-up**: if your YOURLS root is missing `index.php` (e.g. you replaced it with a custom homepage), Apache returns 404 for `/`. Restore the standard YOURLS `index.php` and the plugin will pick it up.
+> **Heads-up:** the plugin serves the page through YOURLS' own `index.php`. If you replaced that file with a custom homepage, put the standard one back.
 
----
+### Upgrading
 
-## A short tour
-
-The settings page has four tabs:
-
-| Tab | What you do here |
-| --- | --- |
-| **Links** | Build the link list and category boxes shown on `/`. |
-| **Image grid** | Manage the image gallery (bulk-upload, per-tile dialog, "Show more"). |
-| **General** | Site title, About-me, social buttons, contact cards, footer, 404 behaviour. |
-| **Appearance** | Colours, background image, spacing, typography, custom CSS. |
-
-Hit **Save settings** and visit `/` to see your changes live.
+- **Keep the `uploads/` folder.** Images and fonts you upload are stored in `Link-Front-Page/uploads/`. When you replace the plugin folder, copy `uploads/` over from the old folder first, or your photos and icons break.
+- **From 2.x:** your settings move to the main page automatically. The old options stay in the database, so downgrading still works.
 
 ---
 
 ## Compatibility
 
-- **YOURLS** 1.9 or newer (verified against 1.10).
-- **PHP** 8.1 or newer (8.4 recommended).
-- Plays nicely with the [Sleeky](https://github.com/Flynntes/Sleeky) admin theme — the CI suite tests both setups on every release.
+- **YOURLS** 1.9 or newer (tested on 1.10).
+- **PHP** 8.1 – 8.6.
+- Works with the stock YOURLS admin and the [Sleeky](https://github.com/Flynntes/Sleeky) admin theme (light and dark). Every release is tested on both.
 
 ---
 
 ## Help & feedback
 
-Found a bug or have an idea? [Open an issue](https://github.com/toineenzo/YOURLS-Link-Front-Page/issues). Please mention your YOURLS and PHP version.
+Found a bug or have an idea? [Open an issue](https://github.com/toineenzo/YOURLS-Link-Front-Page/issues) and mention your YOURLS and PHP version.
 
 ---
 
