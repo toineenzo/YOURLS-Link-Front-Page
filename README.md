@@ -9,13 +9,9 @@
 🌐 **Live example**: <https://toine.click>
 
 <p align="center">
-  <img src="docs/screenshots/front-desktop.jpg" alt="A link page with a background image, profile card, contact details and a group of social links in three columns" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/front-mobile.jpg" alt="The same page on a phone" width="260">
+  <img src="docs/screenshots/demo-desktop.png" alt="A dark link page with a call-to-action link and two groups of links in columns" width="560">
   &nbsp;
-  <img src="docs/screenshots/demo-desktop.png" alt="A plain dark page with a call-to-action link and two groups of links in columns" width="440">
+  <img src="docs/screenshots/demo-mobile.png" alt="The same page on a phone, with the links in one column" width="162">
 </p>
 
 ---
